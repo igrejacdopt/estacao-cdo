@@ -1724,7 +1724,7 @@
 
           <div class="palavra-share-box">
             <div class="palavra-block-label">📤 Compartilhar a Palavra do Dia</div>
-            <p class="palavra-share-hint">O texto e a arte são publicados separadamente. Assim, a imagem não será anexada automaticamente à mensagem.</p>
+            <p class="palavra-share-hint">Escolha texto ou imagem para abrir o menu de compartilhamento do dispositivo. As redes disponíveis dependem dos aplicativos instalados.</p>
             <div class="palavra-share-group">
               <div class="palavra-share-group-title">Compartilhar somente o texto</div>
               <div class="palavra-share-actions">
@@ -1733,7 +1733,7 @@
               </div>
             </div>
             <div class="palavra-share-group">
-              <div class="palavra-share-group-title">Publicar somente a imagem</div>
+              <div class="palavra-share-group-title">Compartilhar somente a imagem</div>
               <div class="palavra-share-actions">
                 <button type="button" class="palavra-share-btn branded" id="sharePalavraImageBrandedBtn">Imagem com identificação CDO</button>
                 <button type="button" class="palavra-share-btn neutral" id="sharePalavraImageNeutralBtn">Imagem sem identificação</button>
@@ -2776,8 +2776,13 @@
           const message = includeBranding
             ? `${cleanText}\n\n━━━━━━━━━━━━━━\n⛪ *Estação CDO*\nCasa de Oração para Todos os Povos\n🌐 ${window.location.href}`
             : cleanText;
-          await cdoCopyText(message);
-          alert('Texto copiado. Cole na publicação do Facebook ou Instagram.');
+          if (navigator.share) {
+            try { await navigator.share({text: message}); return; }
+            catch (err) { if (err.name === 'AbortError') return; console.warn(err); }
+          }
+          if (confirm('O compartilhamento direto não está disponível neste navegador. Deseja abrir o WhatsApp com o texto?')) {
+            window.open('https://wa.me/?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
+          }
         }
 
         async function shareDailyWordImage(includeBranding, button) {
@@ -2788,6 +2793,11 @@
             const blob = await createDailyWordShareImage(entry, includeBranding);
             if (!blob) throw new Error('Não foi possível criar a imagem.');
             const file = new File([blob], 'palavra-do-dia.png', { type: 'image/png' });
+            if (navigator.share && (!navigator.canShare || navigator.canShare({files: [file]}))) {
+              try { await navigator.share({files: [file]}); return; }
+              catch (err) { if (err.name === 'AbortError') return; console.warn(err); }
+            }
+            if (!confirm('Este navegador não permite compartilhar imagens diretamente. Deseja baixar a imagem?')) return;
               const url = URL.createObjectURL(blob);
               const link = document.createElement('a');
               link.href = url;
@@ -2796,7 +2806,7 @@
               link.click();
               link.remove();
               setTimeout(() => URL.revokeObjectURL(url), 1500);
-              alert('Imagem baixada. Abra o Facebook ou Instagram e selecione a imagem para publicar.');
+
           } catch (err) {
             if (err && err.name !== 'AbortError') {
               console.error('Erro ao compartilhar a imagem da Palavra do Dia:', err);
