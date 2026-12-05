@@ -2736,7 +2736,7 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
           return y;
         }
 
-        async function createDailyWordShareImage(entry, includeBranding) {
+        function createDailyWordShareImage(entry, includeBranding) {
           const canvas = document.createElement('canvas');
           canvas.width = 1080;
           canvas.height = 1350;
@@ -2811,7 +2811,13 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
             ctx.fillText('Casa de Oração para Todos os Povos', 540, 1282);
           }
 
-          return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+          const imageData = canvas.toDataURL('image/png');
+          if (!imageData.startsWith('data:image/png;base64,')) {
+            throw new Error('Não foi possível criar a imagem.');
+          }
+          const binary = atob(imageData.slice('data:image/png;base64,'.length));
+          return new File([Uint8Array.from(binary, char => char.charCodeAt(0))],
+            'palavra-do-dia.png', { type: 'image/png' });
         }
 
         async function shareDailyWordText(includeBranding) {window.cdoTalentEvent?.("shareWord",new Date().toLocaleDateString("sv-SE"));
@@ -2850,15 +2856,14 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
           if (!entry) return;
           if (button) { button.disabled = true; button.dataset.originalText = button.textContent; button.textContent = 'Preparando imagem…'; }
           try {
-            const blob = await createDailyWordShareImage(entry, includeBranding);
-            if (!blob) throw new Error('Não foi possível criar a imagem.');
-            const file = new File([blob], 'palavra-do-dia.png', { type: 'image/png' });
+            // A partilha tem de começar durante o toque que acionou o botão.
+            const file = createDailyWordShareImage(entry, includeBranding);
             if (navigator.share && (!navigator.canShare || navigator.canShare({files: [file]}))) {
               try { await navigator.share({files: [file]}); return; }
               catch (err) { if (err.name === 'AbortError') return; console.warn(err); }
             }
-            if (!confirm('Este navegador não permite compartilhar imagens diretamente. Deseja baixar a imagem?')) return;
-              const url = URL.createObjectURL(blob);
+            if (!confirm('Não foi possível compartilhar a imagem diretamente. Deseja baixar a imagem?')) return;
+              const url = URL.createObjectURL(file);
               const link = document.createElement('a');
               link.href = url;
               link.download = 'palavra-do-dia.png';
