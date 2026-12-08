@@ -1722,7 +1722,403 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
 </style>
 <style>#cdoStudioGallery[hidden],#cdoStudioPhoto[hidden]{display:none!important}</style>
 <style>.cdo-donate{gap:15px}.cdo-donate-hero{text-align:center;padding:18px 8px;background:var(--surface-soft);border-radius:16px}.cdo-donate-hero svg{width:88px;height:88px}.cdo-donate-hero h2{color:var(--accent-gold-strong);font-size:1.35rem;margin:10px 0}.cdo-donate-method{border:1px solid var(--border-color);border-radius:14px;padding:14px;display:grid;gap:8px;background:var(--surface-soft)}.cdo-donate-number{font-weight:800;font-size:1rem;overflow-wrap:anywhere;user-select:all}.cdo-donate-method button{border:0;border-radius:10px;padding:12px;background:var(--accent-gold-strong);color:white;font-weight:700;cursor:pointer}.cdo-donate-verse{text-align:center;border-top:1px solid var(--border-color);padding:16px 4px;display:grid;gap:10px}.cdo-donate-verse p:first-child{font-style:italic}</style><style id="cdo-game-stability-v5">#kids #gmRoot,#kids #gmRoot .gm-shell{overflow-anchor:none;min-width:0}#kids #gmRoot .mini-shell:fullscreen,#kids #gmRoot .mini-shell:-webkit-full-screen,#kids #gmRoot .mini-shell.cdo-immersive{height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch}#kids #gmRoot .gm-board,#kids #gmRoot .slide-board,#kids #gmRoot .wg-board{max-width:100%;min-width:0;overflow-anchor:none}#kids #gmRoot .wg-board input{min-width:0;width:100%;font-size:16px}#kids #gmRoot .wg-word{flex-wrap:wrap}#kids #gmRoot .wg-keys,#kids #gmRoot .wg-tiles{overflow-anchor:none}</style><style>#kids #gmRoot:fullscreen,#kids #gmPlayShell:fullscreen{height:100dvh!important;max-height:100dvh!important;width:100%!important;overflow-y:auto!important;overflow-x:hidden!important;background:var(--bg-dark);overscroll-behavior:contain;padding:12px;box-sizing:border-box}#kids #gmRoot:fullscreen .mini-shell,#kids #gmRoot.cdo-immersive .mini-shell{height:auto!important;max-height:none!important;overflow:visible!important}</style><style id="cdo-normal-round-stability">.app-content:has(#kids.active #gmRoot){overflow-anchor:none;scroll-behavior:auto!important}#gmRoot .cdo-round-success{position:fixed;inset:0;z-index:10000010;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,25,38,.68);overflow:auto;overscroll-behavior:contain;color:#493b2d}#gmRoot .cdo-round-success .kids-success{width:min(100%,360px);min-height:180px;background:#fff5df;border:2px solid #d8ad63;border-radius:20px;box-shadow:0 12px 40px #0005}#gmRoot .cdo-round-success button{touch-action:manipulation}@media(max-height:850px) and (max-width:700px){#gmRoot .mini-shell:not(.kids-success-shell){padding:8px}#gmRoot .mini-bar{gap:4px}#gmRoot .mini-bar h2{font-size:1rem;min-width:80px}#gmRoot .mini-bar button{padding:6px}#gmRoot .qs-question{padding:6px 0}#gmRoot .qs-question h2{font-size:1rem}#gmRoot .qs-answers{gap:5px}#gmRoot .qs-answers button{padding:8px}#gmRoot .wg-tree{max-width:min(240px,45vw)}#gmRoot .wg-keys{gap:3px}#gmRoot .wg-keys button{padding:5px 2px;min-height:32px}}</style>
-<style>#kids #gmRoot .cdo-cross{width:min(100%,var(--cw))!important;box-sizing:border-box;margin:8px auto!important}#kids #gmRoot .cdo-cross .cross-cell{position:relative;display:block;aspect-ratio:1;min-width:0}#kids #gmRoot .cross-cell input{height:100%;width:100%;text-transform:uppercase;padding-top:5px!important}#kids #gmRoot .cross-cell sup{position:absolute;top:2px;left:3px;font-size:clamp(7px,1.8vw,11px);font-weight:bold;z-index:1;pointer-events:none;color:#795321}#kids #gmRoot .cross-selected input{background:#ffe3a0}#kids #gmRoot .cross-correct input{background:#bce6a5}#kids #gmRoot .cross-clues{width:100%;box-sizing:border-box;padding:8px}#kids #gmRoot .cross-clues h3{margin:8px 0;font-size:1rem}#kids #gmRoot .cross-clue{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;border-bottom:1px solid #dfc18b;padding:5px 0}#kids #gmRoot .cross-question{border:0;background:transparent;color:#493b2c;text-align:left;padding:4px;font-size:14px}#kids #gmRoot .cross-hint{background:#f6e2b3;color:#654321;border:1px solid #c8a367;border-radius:8px;padding:5px;font-size:12px}#kids #gmRoot .cross-clue small{grid-column:1/-1}#kids #gmRoot .cross-active{background:#ffe3a0}#kids #gmRoot .cross-clue.cross-correct{background:#d7edc4}</style><style>.cdo-biblical-card{border:1px solid var(--tier);padding:0;color:#fff;cursor:pointer}.cdo-biblical-card:disabled{cursor:default;opacity:1}.cdo-biblical-card.unlocked img{filter:none;opacity:1}.cdo-biblical-card[aria-pressed=true]{outline:3px solid var(--tier);outline-offset:2px}.cdo-biblical-lock[hidden]{display:none!important}.cdo-avatar-requirement{display:block;font-size:.7rem;line-height:1.3;padding:5px 2px;overflow-wrap:anywhere}</style><style>#cdoTalentDialogV6{position:fixed!important;inset:0!important;margin:auto!important;box-sizing:border-box;width:min(94vw,560px)!important;max-width:94vw!important;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;background:linear-gradient(155deg,#25334b,#101b30 65%);color:#fff3d7;border:1px solid #d5ab58;border-radius:22px;padding:24px 16px;box-shadow:0 20px 80px #0009;text-align:center}#cdoTalentDialogV6::backdrop{background:#050a16c9;backdrop-filter:blur(4px)}#cdoTalentDialogV6 .tcClose{position:absolute;top:10px;right:10px;border:1px solid #b89a5c;border-radius:50%;background:#293a52;color:#fff4db;width:38px;height:38px;font-size:26px;cursor:pointer}#cdoTalentDialogV6 .tcHero{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 25px 20px}#cdoTalentDialogV6 h2{margin:0;color:#ffdc91;font-size:1.45rem;overflow-wrap:anywhere}#cdoTalentDialogV6 .tcAvatar{width:90px;height:90px;border-radius:50%;object-fit:cover;border:2px solid #e3b960}#cdoTalentDialogV6 .tcEyebrow{letter-spacing:.13em;color:#d9b66d;font-size:.7rem}#cdoTalentDialogV6 .tcNotice{padding:14px;border:1px solid #a68a554f;border-radius:12px;background:#ffffff09;margin:8px 0}#cdoTalentDialogV6 .tcSummary{margin:0}#cdoTalentDialogV6 .tcTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:16px}#cdoTalentDialogV6 .tcTier{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;background:#24344b;border:1px solid #a98a54;border-radius:12px;color:#fff3d7;cursor:pointer;min-width:0}#cdoTalentDialogV6 .tcTier[aria-pressed=true]{background:#66502c;border-color:#ffe2a0}#cdoTalentDialogV6 .tcTier img{width:min(100%,52px);aspect-ratio:1;object-fit:contain}#cdoTalentDialogV6 .tcTier small{font-size:.72rem}#cdoTalentDialogV6 .tcTier strong{font-size:1.25rem}#cdoTalentDialogV6 .tcBody{display:grid;gap:9px;text-align:left}#cdoTalentDialogV6 .tcTalent{display:flex;align-items:center;gap:12px;border:1px solid #a98a5466;border-radius:14px;padding:12px;background:#ffffff08}#cdoTalentDialogV6 .tcTalent img{width:62px;height:62px;object-fit:contain;flex-shrink:0}#cdoTalentDialogV6 .tcTalent div{min-width:0}#cdoTalentDialogV6 .tcTalent p{margin:5px 0 0;font-size:.86rem;line-height:1.4}#cdoTalentDialogV6 .tcReward{display:block;color:#e3c17b;margin-top:4px}</style><style>#cdoTermsDialog{box-sizing:border-box;width:min(94vw,540px);max-height:90dvh;overflow:auto;margin:auto;padding:0;border:1px solid #cba453;border-radius:24px;background:#17243a;color:#fff4d8;box-shadow:0 24px 80px #0009;font:inherit}#cdoTermsDialog::backdrop{background:#050a14d9;backdrop-filter:blur(5px)}.ctHero{text-align:center;padding:26px 20px;background:linear-gradient(145deg,#293b58,#111c30);border-bottom:1px solid #b68b42}.ctHero span{color:#eac36e;font-weight:800;letter-spacing:2px;font-size:12px}.ctHero h2{color:#ffe0a0;margin:12px 0}.ctHero p{margin:0;color:#d4dfef}.ctBody{padding:20px;line-height:1.5}.ctBody h3{margin-top:0;color:#f1ce85}.ctBody details,.ctChoice{background:#22334c;border:1px solid #52617a;border-radius:14px;padding:14px;margin:12px 0}.ctBody summary{cursor:pointer;color:#f4d18a;font-weight:700}.ctChoice{display:flex;align-items:flex-start;gap:12px;cursor:pointer}.ctChoice input{appearance:auto;accent-color:#e4b85c;width:22px;height:22px;flex:none;margin-top:3px}.ctChoice small{display:block;color:#d0d9e8;margin-top:5px}.ctNote,#ctStatus{font-size:13px;color:#d8c69f}.ctPrimary,.ctSecondary,.ctSettings,#hallJoin,#hallLeave{font:inherit;font-weight:700;border-radius:14px;padding:13px 18px;cursor:pointer;border:1px solid #cba453;background:#25354e;color:#ffe0a0}.ctPrimary{background:linear-gradient(135deg,#f3d48a,#bc8733);color:#182033;width:100%}.ctSecondary{width:100%;margin-top:10px}.ctSettings{display:block;margin:16px auto;width:calc(100% - 24px)}#hallJoin,#hallLeave{margin:8px}#hallJoin[hidden],#hallLeave[hidden]{display:none!important}.ctPrimary:disabled{opacity:.55}</style></head>
+<style>#kids #gmRoot .cdo-cross{width:min(100%,var(--cw))!important;box-sizing:border-box;margin:8px auto!important}#kids #gmRoot .cdo-cross .cross-cell{position:relative;display:block;aspect-ratio:1;min-width:0}#kids #gmRoot .cross-cell input{height:100%;width:100%;text-transform:uppercase;padding-top:5px!important}#kids #gmRoot .cross-cell sup{position:absolute;top:2px;left:3px;font-size:clamp(7px,1.8vw,11px);font-weight:bold;z-index:1;pointer-events:none;color:#795321}#kids #gmRoot .cross-selected input{background:#ffe3a0}#kids #gmRoot .cross-correct input{background:#bce6a5}#kids #gmRoot .cross-clues{width:100%;box-sizing:border-box;padding:8px}#kids #gmRoot .cross-clues h3{margin:8px 0;font-size:1rem}#kids #gmRoot .cross-clue{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;border-bottom:1px solid #dfc18b;padding:5px 0}#kids #gmRoot .cross-question{border:0;background:transparent;color:#493b2c;text-align:left;padding:4px;font-size:14px}#kids #gmRoot .cross-hint{background:#f6e2b3;color:#654321;border:1px solid #c8a367;border-radius:8px;padding:5px;font-size:12px}#kids #gmRoot .cross-clue small{grid-column:1/-1}#kids #gmRoot .cross-active{background:#ffe3a0}#kids #gmRoot .cross-clue.cross-correct{background:#d7edc4}</style><style>.cdo-biblical-card{border:1px solid var(--tier);padding:0;color:#fff;cursor:pointer}.cdo-biblical-card:disabled{cursor:default;opacity:1}.cdo-biblical-card.unlocked img{filter:none;opacity:1}.cdo-biblical-card[aria-pressed=true]{outline:3px solid var(--tier);outline-offset:2px}.cdo-biblical-lock[hidden]{display:none!important}.cdo-avatar-requirement{display:block;font-size:.7rem;line-height:1.3;padding:5px 2px;overflow-wrap:anywhere}</style><style>#cdoTalentDialogV6{position:fixed!important;inset:0!important;margin:auto!important;box-sizing:border-box;width:min(94vw,560px)!important;max-width:94vw!important;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;background:linear-gradient(155deg,#25334b,#101b30 65%);color:#fff3d7;border:1px solid #d5ab58;border-radius:22px;padding:24px 16px;box-shadow:0 20px 80px #0009;text-align:center}#cdoTalentDialogV6::backdrop{background:#050a16c9;backdrop-filter:blur(4px)}#cdoTalentDialogV6 .tcClose{position:absolute;top:10px;right:10px;border:1px solid #b89a5c;border-radius:50%;background:#293a52;color:#fff4db;width:38px;height:38px;font-size:26px;cursor:pointer}#cdoTalentDialogV6 .tcHero{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 25px 20px}#cdoTalentDialogV6 h2{margin:0;color:#ffdc91;font-size:1.45rem;overflow-wrap:anywhere}#cdoTalentDialogV6 .tcAvatar{width:90px;height:90px;border-radius:50%;object-fit:cover;border:2px solid #e3b960}#cdoTalentDialogV6 .tcEyebrow{letter-spacing:.13em;color:#d9b66d;font-size:.7rem}#cdoTalentDialogV6 .tcNotice{padding:14px;border:1px solid #a68a554f;border-radius:12px;background:#ffffff09;margin:8px 0}#cdoTalentDialogV6 .tcSummary{margin:0}#cdoTalentDialogV6 .tcTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:16px}#cdoTalentDialogV6 .tcTier{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;background:#24344b;border:1px solid #a98a54;border-radius:12px;color:#fff3d7;cursor:pointer;min-width:0}#cdoTalentDialogV6 .tcTier[aria-pressed=true]{background:#66502c;border-color:#ffe2a0}#cdoTalentDialogV6 .tcTier img{width:min(100%,52px);aspect-ratio:1;object-fit:contain}#cdoTalentDialogV6 .tcTier small{font-size:.72rem}#cdoTalentDialogV6 .tcTier strong{font-size:1.25rem}#cdoTalentDialogV6 .tcBody{display:grid;gap:9px;text-align:left}#cdoTalentDialogV6 .tcTalent{display:flex;align-items:center;gap:12px;border:1px solid #a98a5466;border-radius:14px;padding:12px;background:#ffffff08}#cdoTalentDialogV6 .tcTalent img{width:62px;height:62px;object-fit:contain;flex-shrink:0}#cdoTalentDialogV6 .tcTalent div{min-width:0}#cdoTalentDialogV6 .tcTalent p{margin:5px 0 0;font-size:.86rem;line-height:1.4}#cdoTalentDialogV6 .tcReward{display:block;color:#e3c17b;margin-top:4px}</style><style>#cdoTermsDialog{box-sizing:border-box;width:min(94vw,540px);max-height:90dvh;overflow:auto;margin:auto;padding:0;border:1px solid #cba453;border-radius:24px;background:#17243a;color:#fff4d8;box-shadow:0 24px 80px #0009;font:inherit}#cdoTermsDialog::backdrop{background:#050a14d9;backdrop-filter:blur(5px)}.ctHero{text-align:center;padding:26px 20px;background:linear-gradient(145deg,#293b58,#111c30);border-bottom:1px solid #b68b42}.ctHero span{color:#eac36e;font-weight:800;letter-spacing:2px;font-size:12px}.ctHero h2{color:#ffe0a0;margin:12px 0}.ctHero p{margin:0;color:#d4dfef}.ctBody{padding:20px;line-height:1.5}.ctBody h3{margin-top:0;color:#f1ce85}.ctBody details,.ctChoice{background:#22334c;border:1px solid #52617a;border-radius:14px;padding:14px;margin:12px 0}.ctBody summary{cursor:pointer;color:#f4d18a;font-weight:700}.ctChoice{display:flex;align-items:flex-start;gap:12px;cursor:pointer}.ctChoice input{appearance:auto;accent-color:#e4b85c;width:22px;height:22px;flex:none;margin-top:3px}.ctChoice small{display:block;color:#d0d9e8;margin-top:5px}.ctNote,#ctStatus{font-size:13px;color:#d8c69f}.ctPrimary,.ctSecondary,.ctSettings,#hallJoin,#hallLeave{font:inherit;font-weight:700;border-radius:14px;padding:13px 18px;cursor:pointer;border:1px solid #cba453;background:#25354e;color:#ffe0a0}.ctPrimary{background:linear-gradient(135deg,#f3d48a,#bc8733);color:#182033;width:100%}.ctSecondary{width:100%;margin-top:10px}.ctSettings{display:block;margin:16px auto;width:calc(100% - 24px)}#hallJoin,#hallLeave{margin:8px}#hallJoin[hidden],#hallLeave[hidden]{display:none!important}.ctPrimary:disabled{opacity:.55}</style>
+<style id="cdo-quiz-level-layout">
+  #gmRoot .qs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  #gmRoot .qs-grid button[data-level] {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    max-width: 100%;
+    padding: clamp(8px, 2.5vw, 14px);
+    overflow-wrap: anywhere;
+  }
+
+  #gmRoot .qs-grid button[data-level] > img,
+  #gmRoot .qs-grid button[data-level] > progress {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  @media (max-width: 360px) {
+    #gmRoot .qs-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+<style id="cdo-seasonal-style">
+  .app-viewport > header.cdo-christmas {
+    border-bottom: 3px solid transparent;
+    background:
+      var(--card-gradient) padding-box,
+      linear-gradient(90deg, #19573d 0 32%, #c39439 40% 60%, #9a313d 68% 100%) border-box;
+  }
+
+  .app-viewport > header .brand .cdo-seasonal-greeting {
+    display: block;
+    margin-top: 3px;
+    color: var(--text-light);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  body[data-cdo-season="new-year"] {
+    --outer-bg: #f0dfb8;
+    --bg-dark: #fcf1d7;
+    --card-bg: #fff6df;
+    --card-gradient: linear-gradient(145deg, #fff8e4, #ead09a);
+    --surface-soft: #eed9ac;
+    --accent-gold: #9c671d;
+    --accent-gold-strong: #784b0f;
+    --border-color: #b98a46;
+    --dock-bg: #fff0cc;
+    --dock-active-bg: #e8c87e;
+  }
+
+  body.theme-dark[data-cdo-season="new-year"] {
+    --outer-bg: #20170d;
+    --bg-dark: #291d10;
+    --card-bg: #382815;
+    --card-gradient: linear-gradient(145deg, #4a341a, #2c2012);
+    --surface-soft: #47321c;
+    --accent-gold: #e8b95d;
+    --accent-gold-strong: #f9d993;
+    --border-color: #9b723c;
+    --dock-bg: #302214;
+    --dock-active-bg: #58401f;
+  }
+
+  .app-viewport > header.cdo-new-year {
+    border-bottom: 3px solid transparent;
+    background:
+      var(--card-gradient) padding-box,
+      linear-gradient(90deg, #98601e, #f8d980, #b27b32, #f8d980, #98601e) border-box;
+  }
+
+  .cdo-seasonal-star {
+    color: var(--accent-gold-strong);
+    margin-inline-end: 0.2em;
+  }
+</style>
+<style id="cdo-snow-globe-style">
+  .cdo-snow-globe {
+    position: absolute;
+    inset: 0 0 calc(84px + env(safe-area-inset-bottom, 0px));
+    z-index: 45;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  body.cdo-panel .cdo-snow-globe {
+    bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-viewport:has(.cdo-immersive) .cdo-snow-globe {
+    display: none;
+  }
+
+  .cdo-snow-flake {
+    position: absolute;
+    top: -10px;
+    left: var(--x);
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 3px #54758a;
+    opacity: 0;
+    animation: cdo-snowfall var(--duration) linear var(--delay) infinite;
+  }
+
+  body:not(.theme-dark) .cdo-snow-flake {
+    background: #f9fdff;
+    box-shadow: 0 0 0 1px #526f8a, 0 0 5px #7896b3;
+  }
+
+  body:not(.theme-dark) .cdo-snow-bank {
+    filter: drop-shadow(0 -1px 1px #627f9e) drop-shadow(0 -2px 3px #7896b380);
+  }
+
+  @keyframes cdo-snowfall {
+    8%, 84% { opacity: var(--flake-opacity); }
+    100% { opacity: 0; transform: translate(var(--drift), 100vh); }
+  }
+
+  .cdo-snow-bank {
+    position: absolute;
+    inset: auto 0 0;
+    height: 11px;
+    background:
+      linear-gradient(#f7fbff, #f7fbff) left bottom / 100% 4px no-repeat,
+      radial-gradient(ellipse at 50% 100%, #fff 0 65%, transparent 70%) left bottom / 52px 11px repeat-x,
+      radial-gradient(ellipse at 50% 100%, #edf6ff 0 63%, transparent 68%) 24px bottom / 74px 8px repeat-x;
+    filter: drop-shadow(0 -1px 2px #7092ab66);
+    opacity: .9;
+    transform-origin: bottom;
+    animation: cdo-snow-settle 24s ease-out both;
+  }
+
+  @keyframes cdo-snow-settle {
+    from { transform: scaleY(.18); }
+    to { transform: scaleY(1); }
+  }
+
+  .cdo-santa-walk {
+    position: absolute;
+    left: 3px;
+    bottom: 4px;
+    width: 31px;
+    height: 34px;
+    animation: cdo-santa-route 34s linear infinite;
+  }
+
+  .cdo-santa-body {
+    position: absolute;
+    inset: 0;
+    transform-origin: center bottom;
+    animation: cdo-santa-bob .6s ease-in-out infinite;
+  }
+
+  .cdo-santa-face {
+    position: absolute;
+    left: 8px;
+    top: -1px;
+    z-index: 1;
+    font-size: 19px;
+    line-height: 1;
+  }
+
+  .cdo-santa-coat {
+    position: absolute;
+    left: 9px;
+    bottom: 6px;
+    width: 16px;
+    height: 13px;
+    border-radius: 7px 7px 4px 4px;
+    background: linear-gradient(#df4549 0 59%, #3b232b 60% 78%, #c52b36 79%);
+    border-bottom: 2px solid #fff9ee;
+  }
+
+  .cdo-santa-body::before {
+    content: "";
+    position: absolute;
+    left: 1px;
+    bottom: 7px;
+    width: 12px;
+    height: 13px;
+    border-radius: 55% 45% 45% 50%;
+    background: #92643d;
+  }
+
+  .cdo-santa-leg {
+    position: absolute;
+    left: 11px;
+    bottom: 0;
+    width: 5px;
+    height: 12px;
+    border-radius: 3px;
+    background: #bf2633;
+    transform-origin: center top;
+    animation: cdo-santa-stride .6s linear infinite;
+  }
+
+  .cdo-santa-leg::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 8px;
+    height: 5px;
+    border-radius: 2px 3px 2px 2px;
+    background: #30242a;
+  }
+
+  .cdo-santa-leg-near {
+    left: 18px;
+    background: #db3742;
+    animation-delay: -.3s;
+  }
+
+  .cdo-santa-arm {
+    position: absolute;
+    top: 19px;
+    left: 22px;
+    z-index: 0;
+    width: 5px;
+    height: 12px;
+    border-radius: 4px;
+    background: linear-gradient(#df4549 0 55%, #fff9ee 56% 73%, #ffd4ac 74%);
+    transform: rotate(-24deg);
+    transform-origin: center 2px;
+  }
+
+  .cdo-santa-waving,
+  .cdo-santa-waving .cdo-santa-body,
+  .cdo-santa-waving .cdo-santa-leg {
+    animation-play-state: paused;
+  }
+
+  .cdo-santa-waving .cdo-santa-arm {
+    animation: cdo-santa-wave 1.5s ease-in-out both;
+  }
+
+  .cdo-santa-coat::after {
+    content: "";
+    position: absolute;
+    top: 57%;
+    left: 50%;
+    width: 5px;
+    height: 4px;
+    border: 1px solid #ffdc80;
+    border-radius: 1px;
+    transform: translateX(-50%);
+  }
+
+  @keyframes cdo-santa-wave {
+    0%, 100% { transform: rotate(-24deg); }
+    18%, 45%, 72% { transform: rotate(-147deg); }
+    31%, 58%, 84% { transform: rotate(-111deg); }
+  }
+
+  @keyframes cdo-santa-route {
+    0% { left: 3px; transform: scaleX(1); }
+    49.99% { left: calc(100% - 34px); transform: scaleX(1); }
+    50% { left: calc(100% - 34px); transform: scaleX(-1); }
+    99.99% { left: 3px; transform: scaleX(-1); }
+    100% { left: 3px; transform: scaleX(1); }
+  }
+
+  @keyframes cdo-santa-bob {
+    0%, 50%, 100% { transform: translateY(0); }
+    25%, 75% { transform: translateY(-1px); }
+  }
+
+  @keyframes cdo-santa-stride {
+    0%, 100% { transform: rotate(-24deg); }
+    50% { transform: rotate(25deg); }
+    75% { transform: translateY(-3px) rotate(0deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cdo-snow-flake { display: none; }
+    .cdo-snow-bank, .cdo-santa-walk, .cdo-santa-body, .cdo-santa-leg, .cdo-santa-waving .cdo-santa-arm { animation: none; }
+  }
+</style>
+<style id="cdo-celebration-style">
+  #cdoCelebration {
+    --celebration-bg: #13372f;
+    --celebration-accent: #ffd889;
+    --celebration-ribbon: #e85c62;
+    box-sizing: border-box;
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(390px, calc(100% - 32px));
+    height: fit-content;
+    max-height: calc(100dvh - 32px);
+    padding: 22px 22px 25px;
+    color: #fff8e9;
+    background:
+      radial-gradient(ellipse at 50% 0%, #ffffff20, transparent 64%),
+      var(--celebration-bg);
+    border: 1px solid var(--celebration-accent);
+    border-radius: 24px;
+    text-align: center;
+    box-shadow: inset 0 0 0 5px #ffffff10, 0 22px 65px #070d1d99;
+    overflow: auto;
+  }
+
+  #cdoCelebration[data-kind="new-year"] {
+    --celebration-bg: #2a1c12;
+    --celebration-accent: #ffdd8f;
+    --celebration-ribbon: #ffc96a;
+  }
+
+  #cdoCelebration::backdrop { background: #080e1bb8; }
+  #cdoCelebration h2 { margin: 8px 0 12px; color: var(--celebration-accent); font-size: clamp(1.65rem, 7vw, 2.45rem); }
+  #cdoCelebration p { margin: 10px 0 16px; color: inherit; line-height: 1.55; }
+  #cdoCelebration [hidden] { display: none; }
+  #cdoCelebration form { margin: 0; }
+  #cdoCelebration .cdo-celebration-message:focus { outline: none; }
+  #cdoCelebration .cdo-celebration-stars { display: block; color: var(--celebration-accent); letter-spacing: .5em; }
+  #cdoCelebration button {
+    position: relative;
+    border: 1px solid var(--celebration-accent);
+    border-radius: 12px;
+    padding: 9px 16px;
+    background: var(--celebration-accent);
+    color: #302013;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  #cdoCelebration .cdo-celebration-close { background: transparent; color: #fff8e9; margin-top: 12px; }
+  .cdo-present {
+    position: relative;
+    width: 74px;
+    height: 58px;
+    margin: 28px auto 15px;
+    border-radius: 0 0 9px 9px;
+    color: var(--celebration-ribbon);
+    background: linear-gradient(90deg, currentColor 42%, #fff0c4 42% 58%, currentColor 58%);
+    box-shadow: 0 5px 16px #0005;
+  }
+
+  .cdo-present::before {
+    content: "";
+    position: absolute;
+    inset: -5px -5px auto;
+    height: 16px;
+    border-radius: 5px;
+    background: inherit;
+    box-shadow: 0 3px 4px #0003;
+  }
+
+  .cdo-present::after {
+    content: "∞";
+    position: absolute;
+    bottom: calc(100% - 3px);
+    inset-inline: 0;
+    color: #fff0c4;
+    font: 700 36px/.75 system-ui;
+  }
+
+  .cdo-celebration-effects { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+
+  .cdo-celebration-spark {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--spark);
+    box-shadow: 0 0 7px var(--spark);
+    opacity: 0;
+    animation: cdo-celebration-fireworks 2.4s ease-out var(--delay) infinite;
+  }
+
+  @keyframes cdo-celebration-fireworks {
+    0% { opacity: 0; }
+    7% { opacity: 1; }
+    45%, 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.25); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cdo-celebration-spark { display: none; }
+  }
+</style>
+</head>
 <body>
 
   <!-- VISUALIZADOR DE FOTOS — navegação por botões, teclado e gesto lateral -->
@@ -1748,7 +2144,184 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
         </div>
       </div>
       <button id="cdoHeadProfile" aria-label="Abrir menu do perfil" aria-expanded="false"><span id="cdoHeadAvatar"></span><small id="cdoHeadName">Meu Perfil</small></button>
-    </header><div id="cdoQuickProfile" hidden><button id="cdoQuickClose" aria-label="Fechar">×</button><div id="cdoQuickAvatar"></div><strong id="cdoQuickName">Visitante</strong><p id="cdoQuickState"></p><button id="cdoQuickManage">Gerenciar meu perfil</button><button id="cdoQuickTalents">Meus Talentos</button><button id="cdoQuickLogout" hidden>Sair da conta</button></div>
+    </header>
+    <dialog id="cdoCelebration" aria-labelledby="cdoCelebrationTitle">
+      <div class="cdo-celebration-effects" aria-hidden="true"></div>
+      <span class="cdo-celebration-stars" aria-hidden="true"></span>
+      <h2 id="cdoCelebrationTitle"></h2>
+      <div class="cdo-present" aria-hidden="true"></div>
+      <button type="button" class="cdo-celebration-open" autofocus>Abrir a caixinha</button>
+      <p class="cdo-celebration-message" tabindex="-1" hidden></p>
+      <form method="dialog">
+        <button class="cdo-celebration-close">Fechar</button>
+      </form>
+    </dialog>
+    <script>
+      (() => {
+        const lisbonDate = new Intl.DateTimeFormat('en', {
+          year: 'numeric',
+          month: 'numeric',
+          day: 'numeric',
+          timeZone: 'Europe/Lisbon'
+        });
+        const header = document.querySelector('.app-viewport > header');
+        const brand = header?.querySelector('.brand');
+        if (!brand) return;
+        const greeting = document.createElement('span');
+        greeting.className = 'cdo-seasonal-greeting';
+        const star = document.createElement('span');
+        star.className = 'cdo-seasonal-star';
+        star.setAttribute('aria-hidden', 'true');
+        star.textContent = '✦';
+        const dialog = document.getElementById('cdoCelebration');
+        const openGift = dialog.querySelector('.cdo-celebration-open');
+        const message = dialog.querySelector('.cdo-celebration-message');
+        const effects = dialog.querySelector('.cdo-celebration-effects');
+        const gift = dialog.querySelector('.cdo-present');
+        const celebrations = {
+          christmas: {
+            title: () => 'Feliz Natal!',
+            stars: '✦ ❄ ✦',
+            message: () => 'A Estação CDO deseja a você e à sua família um Natal cheio da paz de Cristo e um próspero Ano Novo. Que a alegria do nascimento de Jesus renove a esperança em cada lar!',
+            colors: ['#ffda88', '#fff8e9', '#f79897']
+          },
+          'new-year': {
+            title: year => `Feliz ${year}!`,
+            stars: '✧ ✦ ✧',
+            message: year => `A Estação CDO deseja a você e à sua família um ${year} cheio das bênçãos do Senhor. Que Deus guie seus passos e encha seu lar de fé, paz e alegria!`,
+            colors: ['#ffcd63', '#fff2b6', '#ff9e67']
+          }
+        };
+        let shownCelebration;
+        openGift.addEventListener('click', () => {
+          const kind = dialog.dataset.kind;
+          message.hidden = false;
+          message.focus();
+          gift.hidden = true;
+          openGift.hidden = true;
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+          const colors = celebrations[kind].colors;
+          const bursts = [[25, 26], [72, 24], [49, 48]];
+          bursts.forEach(([x, y], burst) => {
+            for (let i = 0; i < 16; i++) {
+              const angle = i * Math.PI / 8;
+              const distance = 33 + (i % 4) * 11;
+              const spark = document.createElement('span');
+              spark.className = 'cdo-celebration-spark';
+              spark.style.setProperty('--x', x + '%');
+              spark.style.setProperty('--y', y + '%');
+              spark.style.setProperty('--dx', Math.cos(angle) * distance + 'px');
+              spark.style.setProperty('--dy', Math.sin(angle) * distance + 'px');
+              spark.style.setProperty('--delay', burst * .24 + 's');
+              spark.style.setProperty('--spark', colors[i % colors.length]);
+              effects.append(spark);
+            }
+          });
+        });
+
+        dialog.addEventListener('close', () => effects.replaceChildren());
+
+        function showCelebration(kind, year) {
+          const key = kind ? `${kind}-${year}` : '';
+          if (dialog.dataset.occasion === key) return;
+          dialog.dataset.occasion = key;
+          if (dialog.open) dialog.close();
+          dialog.dataset.kind = kind;
+          if (!kind || shownCelebration === key || typeof dialog.showModal !== 'function') return;
+          const celebration = celebrations[kind];
+          dialog.querySelector('h2').textContent = celebration.title(year);
+          dialog.querySelector('.cdo-celebration-stars').textContent = celebration.stars;
+          message.textContent = celebration.message(year);
+          message.hidden = true;
+          gift.hidden = false;
+          openGift.hidden = false;
+          dialog.showModal();
+          shownCelebration = key;
+        }
+
+        let currentSeason;
+        let snowGlobe;
+        let santaWaveTimer;
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        function scheduleSantaWave(santa) {
+          santaWaveTimer = setTimeout(() => {
+            if (!santa.isConnected) return;
+            if (document.hidden || reducedMotion.matches || santa.getClientRects().length === 0) {
+              scheduleSantaWave(santa);
+              return;
+            }
+            santa.classList.add('cdo-santa-waving');
+            santaWaveTimer = setTimeout(() => {
+              santa.classList.remove('cdo-santa-waving');
+              scheduleSantaWave(santa);
+            }, 1500);
+          }, 4500 + Math.random() * 6500);
+        }
+        function mountSnowGlobe() {
+          const globe = document.createElement('div');
+          globe.className = 'cdo-snow-globe';
+          globe.setAttribute('aria-hidden', 'true');
+          globe.innerHTML = '<div class="cdo-snow-bank"></div>' +
+            '<div class="cdo-santa-walk"><div class="cdo-santa-body">' +
+            '<span class="cdo-santa-leg"></span><span class="cdo-santa-leg cdo-santa-leg-near"></span>' +
+            '<span class="cdo-santa-face">🎅</span><span class="cdo-santa-coat"></span>' +
+            '<span class="cdo-santa-arm"></span></div></div>';
+          for (let i = 0; i < 22; i++) {
+            const flake = document.createElement('span');
+            flake.className = 'cdo-snow-flake';
+            const duration = 10 + Math.random() * 12;
+            flake.style.setProperty('--x', (100 * (i + Math.random()) / 22) + '%');
+            flake.style.setProperty('--size', (2 + Math.random() * 3) + 'px');
+            flake.style.setProperty('--duration', duration + 's');
+            flake.style.setProperty('--delay', (-Math.random() * duration) + 's');
+            flake.style.setProperty('--drift', (-16 + Math.random() * 32) + 'px');
+            flake.style.setProperty('--flake-opacity', .4 + Math.random() * .45);
+            globe.append(flake);
+          }
+          header.parentElement.append(globe);
+          scheduleSantaWave(globe.querySelector('.cdo-santa-walk'));
+          return globe;
+        }
+
+        function applySeason() {
+          const parts = lisbonDate.formatToParts(new Date());
+          const month = Number(parts.find(part => part.type === 'month').value);
+          const day = Number(parts.find(part => part.type === 'day').value);
+          const year = Number(parts.find(part => part.type === 'year').value);
+          const christmasPopup = month === 12 && day >= 24 && day <= 26;
+          const newYearPopup = month === 1 && day <= 5;
+          showCelebration(christmasPopup ? 'christmas' : newYearPopup ? 'new-year' : '', year);
+          const newYear = (month === 12 && day === 31) || (month === 1 && day <= 5);
+          const season = newYear ? 'new-year' : month === 12 ? 'christmas' : '';
+          if (season === currentSeason) return;
+          currentSeason = season;
+          header.classList.toggle('cdo-christmas', season === 'christmas');
+          header.classList.toggle('cdo-new-year', newYear);
+          if (season === 'christmas') {
+            snowGlobe = mountSnowGlobe();
+          } else {
+            clearTimeout(santaWaveTimer);
+            snowGlobe?.remove();
+            snowGlobe = null;
+          }
+          if (!season) {
+            delete document.body.dataset.cdoSeason;
+            greeting.remove();
+            return;
+          }
+          document.body.dataset.cdoSeason = season;
+          greeting.replaceChildren(star, newYear ? ' Feliz Ano Novo!' : ' Feliz Natal!');
+          brand.append(greeting);
+        }
+        applySeason();
+        window.addEventListener('pageshow', applySeason);
+        document.addEventListener('visibilitychange', applySeason);
+        setInterval(applySeason, 30000);
+      })();
+    </script>
+<div id="cdoQuickProfile" hidden><button id="cdoQuickClose" aria-label="Fechar">×</button><div id="cdoQuickAvatar"></div><strong id="cdoQuickName">Visitante</strong><p id="cdoQuickState"></p><button id="cdoQuickManage">Gerenciar meu perfil</button><button id="cdoQuickTalents">Meus Talentos</button><button id="cdoQuickLogout" hidden>Sair da conta</button></div>
     
 
 
