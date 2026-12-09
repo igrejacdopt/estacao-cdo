@@ -5508,6 +5508,24 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
   backButton.addEventListener('click', () => {
     recordNavigation();
+
+    if (currentSection === 'kids') {
+      const kids = $('kids');
+      const game = kids.querySelector('#gmRoot');
+      const localBack = game && [...game.querySelectorAll([
+        'button[data-scene-back]', '#gmGameBack', '#gmLevelBack', '#gmExitKids',
+        '#mlBack', '#slBack', '#srBack', 'button[data-act="back"]',
+        'button[data-act="exit"]', 'button[data-w="back"]', 'button[data-w="exit"]',
+        'button[data-q="menu"]', 'button[data-q="back"]', '.slide-result-title ~ .mini-actions #done'
+      ].join(','))].find(button => !button.disabled && button.getClientRects().length);
+      const kidsBack = kids.querySelector('#kidsSubmenu.active #kidsBackMainBtn');
+      const back = localBack || (kidsBack?.getClientRects().length ? kidsBack : null);
+      if (back) {
+        back.click();
+        return;
+      }
+    }
+
     const previous = previousSections.pop();
     if (!previous || previous === currentSection) return;
     go(previous);
