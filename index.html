@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Estação CDO - Casa de Oração para Todos os Povos</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="logo.jpg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Estação CDO">
+  <style>
+    #cdoIosInstallBanner { display:flex; flex:0 0 auto; align-items:center; justify-content:space-between; gap:8px; padding:4px 12px; background:var(--card-bg); border-bottom:1px solid var(--border-color); }
+    #cdoIosInstallBanner[hidden] { display:none; }
+    #cdoIosInstallBanner button, #cdoIosInstallGuide button { min-height:44px; padding:6px 12px; border:1px solid var(--border-color); border-radius:8px; background:var(--card-bg); color:var(--text-color, inherit); font:inherit; }
+    #cdoIosInstallGuide { width:min(420px, calc(100% - 24px)); max-height:calc(100dvh - 28px); overflow:auto; padding:18px; border:1px solid var(--border-color); border-radius:16px; background:var(--card-bg); color:var(--text-color, inherit); }
+    #cdoIosInstallGuide::backdrop { background:#11182799; }
+    #cdoIosInstallGuide ol { padding-inline-start:24px; }
+    #cdoIosInstallGuide li + li { margin-top:8px; }
+    #cdoIosInstallGuide input { width:100%; margin:8px 0; }
+  </style>
   <meta name="theme-color" content="#EFEAE2">
   <style>
     :root {
@@ -1812,14 +1825,14 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
 <style id="cdo-snow-globe-style">
   .cdo-snow-globe {
     position: absolute;
-    inset: 0 0 calc(84px + env(safe-area-inset-bottom, 0px));
+    inset: 0 0 var(--cdo-snow-dock-offset, calc(84px + env(safe-area-inset-bottom, 0px)));
     z-index: 45;
     overflow: hidden;
     pointer-events: none;
   }
 
   body.cdo-panel .cdo-snow-globe {
-    bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+    bottom: var(--cdo-snow-dock-offset, calc(66px + env(safe-area-inset-bottom, 0px)));
   }
 
   .app-viewport:has(.cdo-immersive) .cdo-snow-globe {
@@ -1856,11 +1869,12 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
   .cdo-snow-bank {
     position: absolute;
     inset: auto 0 0;
-    height: 11px;
+    height: clamp(6px, 1.15dvh, 10px);
     background:
-      linear-gradient(#f7fbff, #f7fbff) left bottom / 100% 4px no-repeat,
-      radial-gradient(ellipse at 50% 100%, #fff 0 65%, transparent 70%) left bottom / 52px 11px repeat-x,
-      radial-gradient(ellipse at 50% 100%, #edf6ff 0 63%, transparent 68%) 24px bottom / 74px 8px repeat-x;
+      radial-gradient(ellipse at 50% 100%, #fbfdff 0 69%, transparent 72%) left bottom / 43% 92% no-repeat,
+      radial-gradient(ellipse at 50% 100%, #f8fcff 0 69%, transparent 72%) center bottom / 58% 100% no-repeat,
+      radial-gradient(ellipse at 50% 100%, #f1f8ff 0 69%, transparent 72%) right bottom / 49% 84% no-repeat,
+      linear-gradient(#f7fbff, #eaf4fb) left bottom / 100% 52% no-repeat;
     filter: drop-shadow(0 -1px 2px #7092ab66);
     opacity: .9;
     transform-origin: bottom;
@@ -2445,6 +2459,23 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
       </div>
       <button id="cdoHeadProfile" aria-label="Abrir menu do perfil" aria-expanded="false"><span id="cdoHeadAvatar"></span><small id="cdoHeadName">Meu Perfil</small></button>
     </header>
+    <div id="cdoIosInstallBanner" hidden>
+      <button type="button" id="cdoOpenIosGuide">Adicionar ao ecrã principal</button>
+      <button type="button" id="cdoDismissIosBanner" aria-label="Ocultar dica de instalação">×</button>
+    </div>
+    <dialog id="cdoIosInstallGuide" aria-labelledby="cdoIosInstallTitle">
+      <h2 id="cdoIosInstallTitle">Estação CDO no iPhone</h2>
+      <ol>
+        <li>Abra esta página no <strong>Safari</strong>. Se veio do WhatsApp ou Instagram, copie o link abaixo e cole na barra do Safari.</li>
+        <li>Toque em <strong>Partilhar</strong> (o quadrado com uma seta para cima). Se estiver no menu <strong>…</strong>, abra esse menu primeiro.</li>
+        <li>Desça na lista e toque em <strong>Adicionar ao ecrã principal</strong>. Se a opção não aparecer, procure-a em <strong>Editar ações</strong>.</li>
+        <li>Se aparecer <strong>Abrir como aplicação web</strong>, deixe a opção ativa. Toque em <strong>Adicionar</strong>.</li>
+      </ol>
+      <button type="button" id="cdoCopyIosLink">Copiar link</button>
+      <input id="cdoIosLink" aria-label="Link da Estação CDO" readonly hidden>
+      <p id="cdoIosInstallStatus" role="status"></p>
+      <form method="dialog"><button>Fechar</button></form>
+    </dialog>
     <dialog id="cdoCelebration" aria-labelledby="cdoCelebrationTitle">
       <div class="cdo-celebration-effects" aria-hidden="true"></div>
       <span class="cdo-celebration-stars" aria-hidden="true"></span>
@@ -2543,6 +2574,7 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
         let currentSeason;
         let snowGlobe;
         let santaWaveTimer;
+        let snowDockObserver;
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
         function scheduleSantaWave(santa) {
@@ -2580,7 +2612,31 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
             flake.style.setProperty('--flake-opacity', .4 + Math.random() * .45);
             globe.append(flake);
           }
-          header.parentElement.append(globe);
+          const viewport = header.parentElement;
+          viewport.append(globe);
+          function alignWithDock() {
+            if (!globe.isConnected) return;
+            const docks = [...viewport.querySelectorAll('#bottomDock, #cdoPanelNav')];
+            const updateOffset = () => {
+              const dock = docks.find(item => item.getClientRects().length);
+              if (!dock) return;
+              const bounds = viewport.getBoundingClientRect();
+              const scale = bounds.height / viewport.offsetHeight || 1;
+              const offset = (bounds.bottom - dock.getBoundingClientRect().top) / scale
+                - (viewport.offsetHeight - viewport.clientHeight - viewport.clientTop);
+              globe.style.setProperty('--cdo-snow-dock-offset', Math.max(0, offset) + 'px');
+            };
+            updateOffset();
+            if (typeof ResizeObserver === 'function') {
+              snowDockObserver = new ResizeObserver(updateOffset);
+              [viewport, ...docks].forEach(item => snowDockObserver.observe(item));
+            }
+          }
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', alignWithDock, { once: true });
+          } else {
+            alignWithDock();
+          }
           scheduleSantaWave(globe.querySelector('.cdo-santa-walk'));
           return globe;
         }
@@ -2603,6 +2659,8 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
             snowGlobe = mountSnowGlobe();
           } else {
             clearTimeout(santaWaveTimer);
+            snowDockObserver?.disconnect();
+            snowDockObserver = null;
             snowGlobe?.remove();
             snowGlobe = null;
           }
@@ -3237,8 +3295,39 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
         // Instalação PWA: usa o convite nativo do navegador quando disponível.
         let deferredInstallPrompt = null;
         const installAppBtn = document.getElementById('installAppBtn');
-        const isIosDevice = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+        const isIosDevice = /iphone|ipad|ipod/i.test(navigator.userAgent)
+          || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+        const iosInstallBanner = document.getElementById('cdoIosInstallBanner');
+        const iosInstallGuide = document.getElementById('cdoIosInstallGuide');
+        const openIosGuide = () => {
+          if (!iosInstallGuide.open) iosInstallGuide.showModal();
+        };
+        document.getElementById('cdoOpenIosGuide').onclick = openIosGuide;
+        document.getElementById('cdoDismissIosBanner').onclick = () => {
+          iosInstallBanner.hidden = true;
+          try { localStorage.setItem('cdoIosInstallDismissed', '1'); } catch (_) {}
+        };
+        document.getElementById('cdoCopyIosLink').onclick = async () => {
+          const status = document.getElementById('cdoIosInstallStatus');
+          const field = document.getElementById('cdoIosLink');
+          field.value = new URL('./', location.href).href;
+          try {
+            await navigator.clipboard.writeText(field.value);
+            status.textContent = 'Link copiado. Abra o Safari e cole na barra de endereços.';
+          } catch (_) {
+            field.hidden = false;
+            field.focus();
+            field.select();
+            status.textContent = 'Toque e segure no link para o copiar.';
+          }
+        };
+        if (isIosDevice && !isStandalone) {
+          let dismissed = false;
+          try { dismissed = localStorage.getItem('cdoIosInstallDismissed') === '1'; } catch (_) {}
+          iosInstallBanner.hidden = dismissed;
+        }
 
         window.addEventListener('beforeinstallprompt', (event) => {
           event.preventDefault();
@@ -3261,7 +3350,7 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
               return;
             }
             if (isIosDevice) {
-              alert('Para adicionar a Estação CDO no iPhone ou iPad:\n\n1. Abra este site no Safari.\n2. Toque no botão Partilhar.\n3. Escolha “Adicionar ao ecrã principal”.\n4. Confirme em “Adicionar”.');
+              openIosGuide();
             } else {
               alert('Se a opção de instalação não apareceu automaticamente, abra o menu do navegador e procure “Instalar aplicação” ou “Adicionar ao ecrã inicial”.');
             }
@@ -3423,85 +3512,398 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
         // 3. PALAVRA DO DIA (DATA REAL + SUPORTE A ANO BISSEXTO)
         const monthsPT = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 
-        const baseWords = [
-          {
-            tema: "Direção em Meio às Escolhas",
-            ref: "Salmos 119:105",
-            trecho: "A tua palavra é lâmpada que ilumina os meus passos e luz que clareia o meu caminho.",
-            meditacao: "Muitas vezes queremos enxergar o ano inteiro de uma só vez, mas Deus costuma dar clareza suficiente para o passo de hoje. Quando entregamos nossas decisões à Palavra, a ansiedade perde espaço.",
-            aplicacao: "Antes de tomar uma decisão importante hoje, pare por dois minutos em oração e peça discernimento para agir com calma e sabedoria."
-          },
-          {
-            tema: "Descanso Sob Cuidado",
-            ref: "Salmos 23:1-2",
-            trecho: "O Senhor é o meu pastor; nada me faltará. Ele me faz repousar em pastos verdejantes.",
-            meditacao: "Cuidar da família, trabalhar e lidar com imprevistos cansa. Ter o Senhor como pastor não significa ausência de desafios, mas a certeza de que você não caminha sozinho nem precisa carregar tudo na própria força.",
-            aplicacao: "Identifique uma preocupação que está tirando o seu sossego hoje e entregue-a conscientemente nas mãos de Deus."
-          },
-          {
-            tema: "Confiança Além do que se Vê",
-            ref: "Provérbios 3:5",
-            trecho: "Confia no Senhor de todo o teu coração e não te estribes no teu próprio entendimento.",
-            meditacao: "Nossa lógica humana tenta calcular todos os cenários, mas nem sempre enxerga o quadro completo. Confiar é escolher obedecer e manter a paz mesmo quando os motivos ainda não estão claros.",
-            aplicacao: "Evite tirar conclusões precipitadas hoje; busque ouvir, observar com paciência e reagir com mansidão."
-          },
-          {
-            tema: "Força Renovada no Dia a Dia",
-            ref: "Isaías 40:31",
-            trecho: "Mas os que esperam no Senhor renovam as suas forças; sobem com asas como águias.",
-            meditacao: "O cansaço físico e emocional faz parte da rotina. Esperar no Senhor não é ficar parado, mas buscar fôlego espiritual para continuar servindo e amando sem perder a esperança.",
-            aplicacao: "Reserve um pequeno momento hoje para desacelerar, respirar fundo e renovar a sua mente antes de continuar as tarefas."
-          },
-          {
-            tema: "Paz que Guarda o Coração",
-            ref: "Filipenses 4:6-7",
-            trecho: "Não andeis ansiosos por coisa alguma; antes em tudo sejam as vossas petições conhecidas diante de Deus.",
-            meditacao: "A ansiedade costuma antecipar problemas que ainda nem aconteceram. Transformar cada preocupação em oração muda o foco do problema para Aquele que governa todas as coisas.",
-            aplicacao: "Sempre que sentir o peito apertar por causa de algo pendente, transforme esse pensamento em uma frase curta de oração."
-          },
-          {
-            tema: "Coragem para Recomeçar",
-            ref: "Lamentações 3:22-23",
-            trecho: "As misericórdias do Senhor são a causa de não sermos consumidos; elas se renovam cada manhã.",
-            meditacao: "Ontem pode ter sido um dia difícil ou marcado por falhas, mas cada novo amanhecer traz recomeço. A graça diária nos convida a levantar, aprender e seguir em frente sem culpa paralisante.",
-            aplicacao: "Deixe para trás o peso de um erro recente, peça perdão se necessário e dê hoje um passo simples de recomeço."
-          },
-          {
-            tema: "Fidelidade nas Pequenas Coisas",
-            ref: "Lucas 16:10",
-            trecho: "Quem é fiel no pouco também é fiel no muito.",
-            meditacao: "Grandes conquistas nascem de hábitos diários silenciosos: uma palavra gentil, um compromisso cumprido, paciência em casa e honestidade quando ninguém está olhando.",
-            aplicacao: "Faça bem feito hoje uma tarefa simples que você costuma deixar de lado ou fazer com pressa."
-          }
-        ];
+        // Calendar dates recur by month and day. New readings use original paraphrases.
+        const calendarWords = {
+          "01-01": ["Perceber o que está nascendo", "Isaías 43:19", "Deus anuncia uma coisa nova e um caminho no deserto.", "A esperança dá olhos para os primeiros sinais de mudança.", "Anote um pequeno sinal de melhora numa situação que parecia parada.", true],
+          "01-02": ["Ser próximo no caminho", "Lucas 10:33-35", "O samaritano cuida do ferido e providencia abrigo.", "A compaixão de um viajante se torna tempo, recursos e continuidade.", "Ajude alguém a chegar ao próximo passo de que precisa.", true],
+          "01-03": ["Fortalecer os cansados", "Isaías 35:3-4", "O profeta convida a fortalecer mãos e joelhos vacilantes.", "A esperança pode ser expressa em ajuda que pessoas cansadas consigam receber.", "Ajude alguém a resolver uma tarefa que suas forças atuais não permitem.", true],
+          "01-04": ["A Palavra veio morar conosco", "João 1:14", "A Palavra se faz carne e habita entre nós.", "A proximidade de Jesus dá forma concreta ao cuidado de Deus.", "Aproxime-se de alguém que só tem recebido ajuda à distância.", true],
+          "01-05": ["A correção de um amigo", "Provérbios 27:6", "Uma advertência fiel pode vir de quem realmente ama.", "Receber uma crítica honesta exige confiança e discernimento.", "Agradeça a uma pessoa que te corrigiu com respeito.", true],
+          "01-06": ["Consolo para quem chora", "Mateus 5:4", "Jesus promete consolo aos que choram.", "O Reino reconhece as lágrimas e oferece esperança a quem as carrega.", "Envie uma mensagem sensível a alguém que perdeu uma pessoa querida.", true],
+          "01-07": ["Fortalecer os irmãos", "Lucas 22:32", "Jesus diz que orou por Pedro e o chama a fortalecer os irmãos depois de voltar.", "Uma fragilidade atravessada com graça pode ajudar outros a perseverar.", "Encoraje alguém com uma lição que você aprendeu após um erro.", true],
+          "01-08": ["Desejo pela casa de Deus", "Salmos 84:10", "O salmista valoriza um dia na presença de Deus.", "O culto pode nos lembrar do que realmente merece espaço na semana.", "Prepare-se para o próximo culto lendo um salmo em casa.", true],
+          "01-09": ["Raízes em tempo de seca", "Jeremias 17:7-8", "Quem confia no Senhor é comparado a uma árvore junto à água.", "A confiança se fortalece em hábitos cultivados antes do tempo seco.", "Retome uma prática simples que costuma sustentar você sob pressão.", true],
+          "01-10": ["Um coração renovado", "Salmos 51:10", "Davi pede a Deus um coração puro e um espírito firme.", "O arrependimento pede a mudança do coração e do hábito.", "Identifique uma situação que te leva a errar e mude como você entra nela.", true],
+          "01-11": ["Boas novas entre os povos", "Salmos 96:3", "O salmo convida a anunciar a glória de Deus entre as nações.", "A adoração transborda quando a alegria é partilhada com respeito.", "Compartilhe com alguém por que uma passagem bíblica te trouxe alegria.", true],
+          "01-12": ["Preparados para boas obras", "Efésios 2:10", "Paulo diz que fomos criados em Cristo para praticar boas obras.", "O bem que praticamos é resposta à graça recebida.", "Procure uma oportunidade pequena de fazer o bem no caminho que já vai percorrer.", true],
+          "01-13": ["Deus dá o crescimento", "1 Coríntios 3:6-7", "Paulo planta, Apolo rega e Deus faz crescer.", "Serviços diferentes podem cooperar numa obra cujo crescimento vem de Deus.", "Agradeça por quem continuou um trabalho que você começou.", true],
+          "01-14": ["Abrir a alma", "1 Samuel 1:15", "Ana explica que derramava a alma diante do Senhor.", "Deus acolhe a oração que nasce de uma dor difícil de explicar.", "Escreva uma oração honesta usando as suas próprias palavras.", true],
+          "01-15": ["Cantar a travessia", "Êxodo 15:20-21", "Miriã conduz as mulheres em celebração ao Senhor.", "Celebrar em conjunto ajuda o povo a lembrar de onde foi tirado.", "Cante um louvor que te lembre de um livramento.", true],
+          "01-16": ["Justiça como corrente de água", "Amós 5:24", "O profeta pede que a justiça corra como um rio.", "A justiça bíblica envolve a prática contínua da comunidade.", "Identifique uma forma de tornar mais justo um processo do seu grupo.", true],
+          "01-17": ["A Palavra que produz fruto", "Isaías 55:10-11", "A Palavra de Deus é comparada à chuva que rega a terra.", "A semente da Palavra pode produzir resultados no tempo que lhe cabe.", "Retome a leitura de um texto que você conheceu há muito tempo.", true],
+          "01-18": ["Escolher a atenção", "Lucas 10:41-42", "Jesus chama Marta a perceber o que é necessário enquanto Maria o escuta.", "Uma agenda cheia pode afastar a atenção da pessoa que está diante de nós.", "Desligue o telefone durante uma conversa importante.", true],
+          "01-19": ["Obra ainda em andamento", "Filipenses 1:6", "Paulo confia que Deus completará a boa obra que começou.", "Reconhecer uma obra em andamento ajuda a tratar o próprio crescimento com paciência.", "Nomeie uma mudança já iniciada por Deus na sua vida e agradeça.", true],
+          "01-20": ["Levantar à luz", "Isaías 60:1", "Sião é chamada a se levantar porque chegou a luz do Senhor.", "O anúncio de luz convida uma comunidade abatida a ficar de pé.", "Incentive alguém a retomar uma tarefa que a tristeza interrompeu.", true],
+          "01-21": ["Deixar Deus examinar", "Salmos 139:23-24", "O salmista pede que Deus examine seu coração e o guie.", "A oração honesta permite encarar intenções que preferíamos ignorar.", "Examine o motivo de uma escolha que você está prestes a fazer.", true],
+          "01-22": ["Orar em todo tempo", "Efésios 6:18", "Paulo orienta os discípulos a perseverar em oração uns pelos outros.", "A intercessão acompanha a comunidade para além do momento do culto.", "Escolha dois nomes e ore por eles ao longo do dia.", true],
+          "01-23": ["Hábitos de comunidade", "Atos 2:42", "Os primeiros discípulos perseveram no ensino, na comunhão, no pão e nas orações.", "Uma comunidade amadurece ao repetir juntos práticas que sustentam a fé.", "Combine uma oração ou refeição com alguém da igreja.", true],
+          "01-24": ["Vinde às águas", "Isaías 55:1", "Quem tem sede é convidado a vir, mesmo sem dinheiro.", "A gratuidade do convite acolhe quem não tem como retribuir.", "Ofereça algo útil sem criar expectativa de retorno.", true],
+          "01-25": ["Caminhar acompanhado", "Eclesiastes 4:9-10", "Duas pessoas podem se ajudar quando uma delas cai.", "A presença de um companheiro alivia tanto o trabalho quanto o tropeço.", "Convide alguém a dividir uma tarefa que você faz sozinho.", true],
+          "01-26": ["A voz suave", "1 Reis 19:11-13", "Elias percebe a voz que sucede os grandes estrondos.", "A atenção ao Senhor pede espaço para ouvir o que é discreto.", "Passe alguns minutos sem ruído e leia um trecho curto da Bíblia.", true],
+          "01-27": ["Coragem para anunciar", "Atos 4:31", "Após orarem, os discípulos anunciam a palavra com coragem.", "A comunidade ora em conjunto quando precisa vencer o medo de falar.", "Peça oração antes de uma conversa em que precisará falar com verdade.", true],
+          "01-28": ["Olhar para onde vamos", "Lucas 9:62", "Jesus usa a imagem de quem conduz o arado olhando adiante.", "Responsabilidades assumidas pedem atenção ao caminho presente.", "Escolha um compromisso em andamento e dê-lhe atenção sem distrações.", true],
+          "01-29": ["Deus neste lugar", "Gênesis 28:16", "Jacó percebe a presença de Deus onde dormiu.", "Deus pode nos encontrar nas paragens mais comuns da vida.", "Ore brevemente no lugar onde você estiver agora.", true],
+          "01-30": ["Alegria em tua presença", "Salmos 16:11", "O salmista associa a presença de Deus ao caminho da vida e à alegria.", "A comunhão com Deus oferece um bem que não depende de entretenimento.", "Faça uma oração de adoração sem começar por uma lista de pedidos.", true],
+          "01-31": ["Experimentar a bondade", "Salmos 34:8", "O salmista convida a experimentar a bondade do Senhor.", "A bondade de Deus também pode ser lembrada com exemplos concretos.", "Anote um cuidado recebido nas últimas vinte e quatro horas.", true],
+          "02-01": ["A paz que Jesus deixa", "João 14:27", "Jesus oferece uma paz que ele distingue da paz do mundo.", "A paz prometida acompanha os discípulos em circunstâncias incertas.", "Ao sentir inquietação, faça uma pausa e ore pela paz de Jesus.", true],
+          "02-02": ["Deus sem favoritismo", "Atos 10:34-35", "Pedro reconhece que Deus acolhe pessoas de todas as nações.", "A descoberta de Pedro desafia barreiras que pareciam naturais.", "Abra espaço para alguém de uma origem diferente participar de uma atividade.", true],
+          "02-03": ["Amizade na adversidade", "Provérbios 17:17", "O amigo ama em todos os tempos e o irmão se faz presente na angústia.", "A constância aparece quando a presença deixa de ser conveniente.", "Volte a procurar alguém que já recebeu muita ajuda no início de uma crise.", true],
+          "02-04": ["O sinal dos discípulos", "João 13:34-35", "Jesus dá o mandamento de amar como ele amou.", "O amor mútuo é um sinal que a comunidade oferece ao mundo.", "Faça um gesto de amor bem concreto por alguém que serve com você.", true],
+          "02-05": ["A terra pertence ao Senhor", "Salmos 24:1", "O salmo apresenta a terra e seus habitantes como pertencentes a Deus.", "Receber a criação como responsabilidade muda a forma de usá-la.", "Reduza um desperdício recorrente na cozinha ou no trabalho.", true],
+          "02-06": ["Deus se alegra com seu povo", "Sofonias 3:17", "Deus está no meio do povo, salva e se alegra nele.", "Receber a alegria de Deus pode renovar corações acostumados apenas à cobrança.", "Passe alguns minutos agradecendo por ser acolhido por Deus.", true],
+          "02-07": ["Pedir sabedoria", "Tiago 1:5", "Quem precisa de sabedoria é encorajado a pedir a Deus.", "Admitir que não sabemos é uma abertura para o discernimento.", "Ore por sabedoria e aguarde antes de responder à questão mais difícil do dia.", true],
+          "02-08": ["Perguntas que trazem à tona", "Provérbios 20:5", "Uma pessoa de entendimento sabe tirar conselhos das profundezas do coração.", "Uma boa conversa dá tempo para o outro descobrir o que pensa.", "Pergunte a alguém o que mais pesou numa decisão sua e ouça sem interromper.", true],
+          "02-09": ["Liberdade para servir", "Gálatas 5:13", "Paulo chama os irmãos a servir uns aos outros em amor.", "A liberdade recebida pode ser usada para aliviar o peso dos outros.", "Use uma parte do seu tempo livre para beneficiar alguém.", true],
+          "02-10": ["Presentes de adoração", "Mateus 2:11", "Os visitantes se prostram diante de Jesus e abrem seus tesouros.", "A adoração envolve reconhecer Jesus e oferecer algo de valor.", "Entregue a Jesus um tempo do dia que costuma guardar só para si.", true],
+          "02-11": ["Acolher quem chega", "Hebreus 13:2", "A hospitalidade aos estrangeiros é lembrada como um cuidado precioso.", "Uma casa ou comunidade acolhedora presta atenção a quem chegou agora.", "Dê instruções claras a alguém que visita a igreja pela primeira vez.", true],
+          "02-12": ["Quem vai comigo?", "Êxodo 3:11-12", "Moisés pergunta quem ele é, e Deus promete acompanhá-lo.", "A resposta à insegurança de Moisés é a presença de Deus.", "Ore pela primeira etapa de uma responsabilidade que te intimida.", true],
+          "02-13": ["Aprender uns com os outros", "Provérbios 27:17", "Pessoas podem afiar umas às outras como o ferro afia o ferro.", "Boa convivência inclui desafio mútuo e vontade de melhorar.", "Convide alguém para estudar ou praticar uma habilidade junto com você.", true],
+          "02-14": ["Ânimo na espera", "Salmos 27:14", "O salmo chama a esperar no Senhor com coragem.", "A espera pode exigir tanta valentia quanto uma ação rápida.", "Adie com serenidade uma decisão que ainda precisa de informação.", true],
+          "02-15": ["Uma resposta branda", "Provérbios 15:1", "A resposta branda pode afastar a ira.", "A suavidade pode abrir caminho para que uma verdade seja ouvida.", "Quando uma conversa subir de tom, tente responder em voz mais baixa.", true],
+          "02-16": ["Palavras que dão ânimo", "Provérbios 16:24", "As palavras agradáveis são comparadas ao mel e trazem alívio.", "Um elogio específico pode dar fôlego a quem anda desanimado.", "Diga a alguém qual gesto seu ajudou você.", true],
+          "02-17": ["Jesus, o Salvador", "Mateus 1:21", "O anjo explica que o nome de Jesus está ligado à salvação do seu povo.", "A chegada de Jesus traz a promessa de salvar do pecado.", "Ore agradecendo por uma área em que a graça de Jesus trouxe mudança.", true],
+          "02-18": ["Sabedoria na criação", "Salmos 104:24", "O salmista vê nas obras de Deus a sua sabedoria.", "Observar com atenção é uma forma de apreciar o que Deus fez.", "Passe cinco minutos observando uma árvore, uma ave ou o céu.", true],
+          "02-19": ["Amigos que carregam", "Marcos 2:3-5", "Quatro pessoas levam o paralítico até Jesus.", "A fé daqueles amigos aparece num esforço compartilhado e criativo.", "Ofereça ajuda prática para alguém chegar a um lugar de que precisa.", true],
+          "02-20": ["Alma sossegada", "Salmos 131:2", "O salmista compara sua alma tranquila a uma criança junto da mãe.", "A confiança pode se expressar em quietude e segurança.", "Ore devagar, deixando alguns segundos de silêncio entre as frases.", true],
+          "02-21": ["Cuidar dos pensamentos", "Filipenses 4:8", "Paulo convida a ocupar a mente com o que é verdadeiro, justo e digno.", "O que recebe atenção prolongada influencia nossas reações.", "Troque alguns minutos de distração por uma leitura que alimente o bem.", true],
+          "02-22": ["Permanecer na verdade", "João 8:31-32", "Jesus liga a liberdade a permanecer em sua palavra e conhecer a verdade.", "A verdade amadurece em quem permanece disposto a aprender e obedecer.", "Volte a uma palavra de Jesus que já te confrontou e releia-a.", true],
+          "02-23": ["Tempo para parar", "Gênesis 2:2-3", "Deus abençoa o dia de descanso.", "Parar dá lugar à gratidão pelo trabalho já feito.", "Separe dez minutos de descanso sem olhar mensagens.", true],
+          "02-24": ["Conhecer pela experiência", "Jó 42:5", "Jó distingue o que ouviu do encontro que teve com Deus.", "A fé amadurece quando o que aprendemos encontra a nossa história.", "Recorde uma ocasião em que uma verdade bíblica se tornou pessoal.", true],
+          "02-25": ["Uma mão sobre as águas", "Mateus 14:29-31", "Jesus estende a mão para Pedro quando ele começa a afundar.", "O pedido breve de Pedro encontra a mão de Jesus no meio do medo.", "Se estiver sobrecarregado, faça uma oração breve pedindo socorro.", true],
+          "02-26": ["Derramar o coração", "Salmos 62:8", "O povo é chamado a confiar em Deus e abrir-lhe o coração.", "Uma oração sincera pode sair desorganizada e ainda ser verdadeira.", "Fale com Deus sobre algo que você ainda não sabe explicar bem.", true],
+          "02-27": ["A humildade de uma criança", "Mateus 18:3-4", "Jesus aponta uma criança como exemplo de humildade no Reino.", "Ser grande no Reino passa por aprender a receber e a confiar.", "Peça ajuda em algo que você costuma fazer sozinho por orgulho.", true],
+          "02-28": ["Partilhar o pão", "Isaías 58:7", "O jejum agradável a Deus inclui acolher e repartir com quem tem fome.", "A disciplina espiritual ganha corpo quando alcança quem necessita.", "Acrescente um alimento não perecível a uma recolha de doações.", true],
+          "02-29": ["Dar tempo ao que precisa", "Eclesiastes 3:1", "A vida tem tempos diferentes para cada propósito.", "Reconhecer a estação presente ajuda a tratar cada tarefa no ritmo certo.", "Identifique o que pede ação hoje e o que pode esperar.", true],
+          "03-01": ["Água para a terra", "Salmos 65:9", "Deus visita a terra e a rega.", "O alimento que chega à mesa começa em cuidados que nem vemos.", "Agradeça na refeição pela terra e por quem a cultivou.", true],
+          "03-02": ["Hora de caminhar", "Êxodo 14:15", "Deus orienta o povo a seguir em frente.", "Há ocasiões em que a oração nos prepara para agir.", "Dê um passo possível numa tarefa pela qual você já tem orado.", true],
+          "03-03": ["Terra que recebe a semente", "Mateus 13:8-9", "Na parábola, a boa terra dá fruto depois de receber a semente.", "O fruto da Palavra depende também de um coração disponível para recebê-la.", "Releia uma passagem e escreva como ela pode afetar uma escolha sua.", true],
+          "03-04": ["Chegar com confiança", "Hebreus 4:16", "Somos convidados a nos aproximar de Deus para receber graça e misericórdia.", "A confiança na graça permite pedir socorro antes que tudo piore.", "Apresente em oração uma necessidade que você tem tentado resolver sozinho.", true],
+          "03-05": ["Orar por quem te fere", "Mateus 5:44", "Jesus manda amar inimigos e orar por perseguidores.", "Essa oração pode ser feita com limites seguros e verdade sobre o dano.", "Ore para que alguém com quem você tem conflito encontre um caminho de mudança.", true],
+          "03-06": ["Falar por quem não é ouvido", "Provérbios 31:8-9", "O rei é orientado a defender os direitos dos necessitados.", "Ter voz pode ser ocasião de abrir espaço para quem tem menos poder.", "Numa reunião, cite respeitosamente uma necessidade ausente da pauta.", true],
+          "03-07": ["Deixar as crianças chegarem", "Mateus 19:14", "Jesus acolhe as crianças que os discípulos queriam impedir.", "A atenção de Jesus dá às crianças um lugar na comunidade.", "Crie espaço para uma pergunta ou contribuição de uma criança.", true],
+          "03-08": ["Lembranças transmitidas", "Deuteronômio 4:9", "Israel é chamado a guardar e contar o que viu.", "A fé de uma geração deixa memória viva quando é partilhada.", "Conte a alguém mais jovem uma lembrança da sua caminhada de fé.", true],
+          "03-09": ["Deixar a paz orientar", "Colossenses 3:15", "Paulo chama a permitir que a paz de Cristo governe o coração.", "Em comunidade, a paz oferece um rumo para lidar com diferenças.", "Faça o primeiro movimento gentil numa relação que anda fria.", true],
+          "03-10": ["Uma esperança que alcança os povos", "Lucas 2:29-32", "Simeão agradece por ver a salvação e a luz dada aos povos.", "A fidelidade de Deus cumpre a espera de Simeão e alcança outros povos.", "Ore por quem anuncia Jesus numa língua diferente da sua.", true],
+          "03-11": ["Gratidão pelo que conseguimos", "Deuteronômio 8:17-18", "Israel deve lembrar de Deus ao prosperar.", "A memória da ajuda recebida corrige a autossuficiência.", "Ao concluir uma tarefa, agradeça por quem tornou o trabalho possível.", true],
+          "03-12": ["Dignidade que vem de Deus", "Gênesis 1:27", "A humanidade é criada à imagem de Deus.", "O valor de uma pessoa vem antes do que ela produz.", "Cumprimente com atenção alguém que costuma passar despercebido.", true],
+          "03-13": ["Justiça, misericórdia e humildade", "Miqueias 6:8", "Deus pede justiça, amor à misericórdia e uma caminhada humilde.", "As três orientações se encontram nas decisões mais comuns de convivência.", "Ao avaliar uma decisão, pergunte quem ela protege e como você pode escutar melhor.", true],
+          "03-14": ["Alegria diante do Senhor", "2 Samuel 6:14", "Davi dança diante do Senhor com todas as forças.", "A gratidão pode ser expressa com liberdade e alegria.", "Escolha um louvor e participe dele com atenção às palavras.", true],
+          "03-15": ["Alegrar-se com a graça no outro", "Atos 11:23-24", "Barnabé vê a graça de Deus e encoraja a comunidade.", "O encorajamento começa reconhecendo um bem que Deus já está fazendo.", "Diga a alguém qual sinal de crescimento você tem percebido nele.", true],
+          "03-16": ["Ouvir com prontidão", "Tiago 1:19", "Tiago ensina a ouvir depressa e a falar ou irritar-se devagar.", "A escuta paciente oferece tempo para entender e responder com cuidado.", "Numa conversa tensa, escute até o fim antes de dar a sua versão.", true],
+          "03-17": ["Reconhecer Jesus no necessitado", "Mateus 25:35-36", "Jesus associa o serviço aos necessitados ao cuidado prestado a ele.", "Alimento, acolhimento e visita são formas concretas de servir ao Senhor.", "Organize uma visita ou ajuda material adequada a uma necessidade real.", true],
+          "03-18": ["Permanecer na videira", "João 15:4-5", "Jesus compara os discípulos a ramos que frutificam ligados à videira.", "A comunhão com Jesus sustenta o fruto que o esforço isolado não produz.", "Antes de servir, reserve tempo para estar com Jesus em oração.", true],
+          "03-19": ["O fim das lágrimas", "Apocalipse 21:4", "Deus enxuga as lágrimas e anuncia o fim da morte e da dor.", "A esperança final dá dignidade às lágrimas que ainda existem hoje.", "Interceda por quem chora e ofereça presença concreta, se puder.", true],
+          "03-20": ["Amamos porque fomos amados", "1 João 4:19", "O amor de Deus precede a nossa capacidade de amar.", "A memória de ter sido amado muda o lugar de onde servimos.", "Lembre uma ocasião em que se sentiu acolhido por Deus e agradeça.", true],
+          "03-21": ["Lembrar os benefícios", "Salmos 103:2", "O salmista chama a própria alma a bendizer o Senhor e lembrar seus benefícios.", "Nomear o bem recebido treina uma memória que o cansaço pode apagar.", "Escreva três motivos específicos de gratidão.", true],
+          "03-22": ["Um cântico depois da espera", "Salmos 40:1-3", "O Senhor ouve o salmista, o firma e lhe dá um novo cântico.", "A gratidão por sair de um tempo difícil ajuda a lembrar quem sustentou a espera.", "Escreva duas linhas de agradecimento por uma oração atendida.", true],
+          "03-23": ["Cuidado entre gerações", "Rute 4:15", "As mulheres celebram a esperança renovada na casa de Noemi.", "A alegria de uma família pode se tornar alegria do bairro inteiro.", "Comemore com alguém uma boa notícia que acabou de chegar.", true],
+          "03-24": ["Paciência do Senhor", "Êxodo 34:6", "Deus se apresenta como misericordioso, paciente e fiel.", "Conhecer o caráter de Deus dá coragem para voltar a ele.", "Confesse uma falha específica e peça ajuda para repará-la.", true],
+          "03-25": ["Mãos firmes", "2 Crônicas 15:7", "O povo recebe ânimo para continuar seu trabalho.", "Há ocasiões em que o encorajamento é necessário para perseverar.", "Incentive com uma palavra concreta quem está fazendo um trabalho demorado.", true],
+          "03-26": ["Raízes junto à água", "Salmos 1:2-3", "Quem medita na instrução do Senhor é como árvore junto à água.", "A prática constante alimenta o coração muito antes de o fruto aparecer.", "Escolha uma hora do dia para retomar uma leitura bíblica breve.", true],
+          "03-27": ["Dar tempo à ira", "Provérbios 19:11", "A prudência torna a pessoa paciente diante de uma ofensa.", "Nem toda provocação precisa decidir nosso próximo gesto.", "Deixe passar uma provocação pequena e volte à tarefa que importa.", true],
+          "03-28": ["Confiar as ansiedades a Deus", "1 Pedro 5:7", "Pedro convida a lançar as ansiedades sobre Deus, que cuida das pessoas.", "O cuidado de Deus dá espaço para dizer o que pesa sem vergonha.", "Escreva sua maior preocupação e apresente-a ao Senhor em oração.", true],
+          "03-29": ["Recolher o que sobrou", "João 6:12", "Jesus orienta os discípulos a recolherem os pedaços depois da refeição.", "A abundância recebida convida ao cuidado com o que ainda pode servir.", "Planeje uma refeição usando sobras bem conservadas.", true],
+          "03-30": ["A palavra na hora certa", "Provérbios 25:11", "A palavra adequada é comparada a uma peça preciosa.", "O momento escolhido faz parte do cuidado com o que dizemos.", "Espere um momento tranquilo para tratar de um assunto delicado.", true],
+          "03-31": ["Liberdade e boa notícia", "Lucas 4:18", "Jesus lê a promessa de boa notícia, liberdade e restauração.", "A missão anunciada por Jesus orienta nosso olhar para quem vive sob opressão.", "Descubra uma forma responsável de apoiar quem enfrenta exclusão.", true],
+          "04-01": ["Dar com alegria", "2 Coríntios 9:7", "Paulo ensina a contribuir conforme a decisão do coração, sem constrangimento.", "A liberdade na contribuição ajuda a preservar a alegria de dar.", "Decida com calma uma contribuição que possa oferecer sem ressentimento.", true],
+          "04-02": ["Permanecer no amor", "Judas 1:20-21", "Judas encoraja a edificação da fé, a oração e a espera pela misericórdia.", "Perseverar inclui cultivar a fé em conjunto.", "Convide alguém para manter com você uma prática breve de oração.", true],
+          "04-03": ["Um futuro depois do mal", "Gênesis 50:20", "José reconhece que Deus trouxe bem de uma história de maldade.", "A maldade dos irmãos foi real, e Deus ainda abriu caminho para preservar vidas.", "Agradeça por um bem que surgiu apesar de uma dificuldade passada.", true],
+          "04-04": ["Disponibilidade para servir", "Isaías 6:8", "Isaías se apresenta quando ouve o chamado de Deus.", "A disposição de servir pode começar antes de sabermos todos os detalhes.", "Ofereça-se para uma tarefa útil que sua comunidade já identificou.", true],
+          "04-05": ["Orar por quem está preso", "Atos 12:5", "A igreja ora continuamente por Pedro na prisão.", "A oração comunitária mantém vínculo com alguém separado do grupo.", "Interceda por uma pessoa privada de liberdade e pela família dela.", true],
+          "04-06": ["Deixar a culpa de lado", "João 9:3", "Jesus recusa atribuir a cegueira do homem a uma culpa dele ou dos pais.", "A resposta de Jesus abre espaço para cuidado em vez de acusações fáceis.", "Evite explicar o sofrimento de alguém e pergunte se pode ajudar.", true],
+          "04-07": ["Um coração sensível", "Ezequiel 36:26", "Deus promete substituir o coração de pedra por um coração vivo.", "A dureza pode dar lugar à sensibilidade pela ação de Deus.", "Ore para voltar a se importar com uma necessidade que se tornou comum.", true],
+          "04-08": ["Entregar o caminho", "Salmos 37:5", "O salmista convida a confiar o caminho ao Senhor.", "Entregar a Deus o caminho pode libertar da ansiedade pelo resultado.", "Ore pelo resultado de algo que saiu das suas mãos.", true],
+          "04-09": ["Unidade que testemunha", "João 17:21", "Jesus ora para que seus seguidores sejam um.", "A unidade tem consequências para a forma como o mundo percebe a fé.", "Busque uma tarefa comum com alguém com quem você raramente coopera.", true],
+          "04-10": ["Interceder com coragem", "Gênesis 18:23-25", "Abraão pede que Deus considere os justos da cidade.", "A oração pode dar voz à preocupação que temos pelos outros.", "Ore por pessoas da sua cidade afetadas por uma decisão difícil.", true],
+          "04-11": ["Dar voz à gratidão", "Salmos 107:2", "Quem foi resgatado pelo Senhor é chamado a contar isso.", "Um testemunho simples dá linguagem à gratidão de outras pessoas.", "Conte a alguém uma ocasião em que você recebeu socorro.", true],
+          "04-12": ["Praticar a palavra", "Tiago 1:22", "Tiago chama os ouvintes a colocar a Palavra em prática.", "O melhor sinal de que ouvimos pode aparecer numa escolha pequena.", "Escolha uma ação concreta para responder à reflexão de hoje.", true],
+          "04-13": ["Companhia no silêncio", "Jó 2:13", "Os amigos de Jó permanecem ao seu lado em silêncio.", "Diante de uma dor grande, a companhia pode ajudar antes de qualquer explicação.", "Ofereça presença a alguém enlutado, respeitando seu ritmo.", true],
+          "04-14": ["Corrigir em particular", "Atos 18:26", "Priscila e Áquila explicam a Apolo o caminho com mais precisão.", "A correção feita com cuidado ajuda a pessoa a crescer sem humilhação.", "Trate em particular de uma correção que seria constrangedora em público.", true],
+          "04-15": ["O abraço de Esaú", "Gênesis 33:4", "Esaú corre ao encontro de Jacó e o abraça.", "Uma história de conflito pode ganhar uma nova página.", "Se for seguro, dê um pequeno passo em direção a uma conversa de reconciliação.", true],
+          "04-16": ["Pensamento firme", "Isaías 26:3", "Deus guarda em paz quem nele confia.", "A atenção voltada a Deus dá direção quando os pensamentos se espalham.", "Durante um momento de ansiedade, volte a atenção a uma oração breve.", true],
+          "04-17": ["Alegria quando falta a colheita", "Habacuque 3:17-18", "O profeta escolhe alegrar-se em Deus mesmo diante da escassez.", "A alegria em Deus pode existir junto com a preocupação pelo sustento.", "Ore pelo sustento da casa e nomeie um motivo de esperança.", true],
+          "04-18": ["O cuidado com as aves", "Mateus 6:26", "Jesus aponta para as aves que recebem sustento do Pai.", "A criação oferece uma imagem de dependência sem ansiedade pelo futuro.", "Observe uma ave e lembre em oração de um cuidado que Deus já te deu.", true],
+          "04-19": ["Ir atrás de quem se perdeu", "Ezequiel 34:16", "Deus promete procurar, trazer de volta e tratar as ovelhas feridas.", "O bom cuidado percebe quem saiu do caminho e quem ainda precisa de curativo.", "Procure com delicadeza alguém que se afastou de uma convivência.", true],
+          "04-20": ["Ir ao encontro com coragem", "Atos 9:17", "Ananias procura Saulo e o chama de irmão.", "O gesto de Ananias acolhe alguém que tinha causado temor.", "Dê a uma pessoa disposta a mudar uma oportunidade segura de ser ouvida.", true],
+          "04-21": ["Trabalho feito de coração", "Colossenses 3:23", "Paulo orienta a trabalhar de coração, como para o Senhor.", "Uma tarefa comum ganha propósito quando é feita com dedicação diante de Deus.", "Faça com cuidado um trabalho cujo resultado raramente recebe elogios.", true],
+          "04-22": ["Lembrar como é chegar", "Êxodo 23:9", "Israel é chamado a lembrar sua experiência como estrangeiro.", "Recordar a própria vulnerabilidade abre espaço para acolher outros.", "Mostre a um recém-chegado como funciona um lugar que você conhece.", true],
+          "04-23": ["Um encontro para quem duvida", "João 20:27-28", "Jesus encontra Tomé e lhe mostra suas feridas.", "Tomé encontra espaço para examinar sua dúvida diante de Jesus.", "Leia o relato com alguém e conversem sobre uma pergunta honesta.", true],
+          "04-24": ["Levantar e caminhar", "João 5:6-8", "Jesus pergunta ao homem enfermo se ele quer ser curado e o chama a levantar.", "A pergunta dá voz a quem esperava havia muito tempo.", "Pergunte a alguém qual mudança deseja antes de oferecer sua ajuda.", true],
+          "04-25": ["A alegria de encontrar", "Lucas 15:8-10", "A mulher procura a moeda perdida e celebra ao encontrá-la.", "A parábola retrata como uma volta pode alegrar muita gente.", "Celebre um pequeno recomeço de alguém sem trazer o passado de volta.", true],
+          "04-26": ["Hospitalidade de Lídia", "Atos 16:14-15", "Lídia acolhe a mensagem e abre sua casa aos visitantes.", "A fé recebida por Lídia se torna convite e lugar de acolhimento.", "Ofereça um espaço tranquilo para uma conversa ou estudo.", true],
+          "04-27": ["Fruto com perseverança", "Lucas 8:15", "A boa terra acolhe a palavra e frutifica com perseverança.", "O valor de um hábito de fé aparece com o passar do tempo.", "Repita uma prática boa que ainda parece produzir pouco.", true],
+          "04-28": ["Convidar sem esperar retorno", "Lucas 14:13-14", "Jesus ensina a incluir no banquete quem não pode retribuir.", "A hospitalidade do Reino amplia o círculo de quem costuma receber convite.", "Convide alguém que raramente é incluído numa refeição ou atividade.", true],
+          "04-29": ["Ver o sofrimento da viúva", "Lucas 7:13", "Jesus vê a mulher em luto e se compadece.", "O olhar de Jesus distingue a pessoa e sua dor no meio da multidão.", "Ofereça companhia a alguém que perdeu apoio recentemente.", true],
+          "04-30": ["Descanso acompanhado", "Êxodo 33:14", "Deus promete ir com Moisés e dar-lhe descanso.", "A presença de Deus sustenta quem carrega uma missão exigente.", "Antes de dormir, entregue em oração o que ficou por terminar.", true],
+          "05-01": ["Um corpo que sente junto", "1 Coríntios 12:25-26", "Os membros do corpo participam do sofrimento e da honra uns dos outros.", "O bem de um membro interessa a todo o corpo de Cristo.", "Pergunte à sua comunidade quem precisa de ajuda que possa ser compartilhada.", true],
+          "05-02": ["Consolar a partir do consolo", "2 Coríntios 1:3-4", "Deus consola os aflitos para que possam consolar outros.", "Quem recebeu consolo pode aprender a oferecê-lo sem apressar o outro.", "Procure alguém que vive uma dificuldade que você já conheceu.", true],
+          "05-03": ["Honra no cotidiano", "Êxodo 20:12", "Deus ensina a honrar pai e mãe.", "A honra pode aparecer na maneira de falar e de cuidar, com limites respeitados.", "Se fizer sentido na sua história, faça um gesto de atenção à sua família.", true],
+          "05-04": ["Quando o medo chega", "Salmos 56:3", "O salmista decide confiar em Deus quando sente medo.", "A confiança pode começar no mesmo instante em que reconhecemos o medo.", "Dê um nome ao que te assusta e ore a partir daí.", true],
+          "05-05": ["Conversas lembradas por Deus", "Malaquias 3:16", "Os que temem ao Senhor conversam, e Deus presta atenção.", "Conversas de fé fortalecem pessoas que enfrentam inquietações parecidas.", "Marque uma conversa com um amigo para orarem por algo juntas.", true],
+          "05-06": ["Ouvir quem envelheceu", "Provérbios 23:22", "A sabedoria ensina a respeitar os pais também na velhice.", "A atenção aos mais velhos honra uma história que continua viva.", "Reserve tempo para ouvir um familiar mais velho sem pressa de sair.", true],
+          "05-07": ["Dependência em vez de orgulho", "Juízes 7:2", "Deus reduz o exército para que Israel se lembre de quem o livrou.", "A falta de recursos pode revelar nossa necessidade de depender de Deus.", "Liste as ajudas que você recebeu numa vitória recente.", true],
+          "05-08": ["Paciência no amor", "1 Coríntios 13:4-5", "Paulo descreve o amor como paciente, bondoso e sem procura do próprio interesse.", "A paciência mostra sua força quando há motivo para impaciência.", "Num desacordo de hoje, dê tempo para o outro explicar o que aconteceu.", true],
+          "05-09": ["Guardar a Palavra", "Salmos 119:11", "O salmista guarda a Palavra no coração para orientar sua conduta.", "Lembrar um verso ajuda a fazer uma escolha quando falta tempo para pensar.", "Memorize uma frase bíblica que te ajude diante de uma tentação frequente.", true],
+          "05-10": ["Começar juntos", "Neemias 2:17-18", "Neemias apresenta a necessidade e o povo se dispõe a reconstruir.", "Uma tarefa compartilhada começa quando alguém fala com clareza sobre o que precisa mudar.", "Convide alguém para dar o primeiro passo num projeto comum.", true],
+          "05-11": ["O começo da mostarda", "Mateus 13:31-32", "Jesus compara o Reino a uma semente pequena que cresce.", "O tamanho do início diz pouco sobre o que Deus pode produzir.", "Proteja um pequeno começo que ainda está aprendendo a crescer.", true],
+          "05-12": ["Perdão depois da ferida", "Gênesis 45:5", "José procura tranquilizar os irmãos que o venderam.", "O perdão de José convive com a lembrança clara do mal sofrido.", "Ore por liberdade da amargura, respeitando os limites necessários.", true],
+          "05-13": ["Ler em companhia", "Atos 8:30-31", "Filipe pergunta ao viajante se ele compreende o que lê.", "Estudar com outra pessoa pode abrir espaço para perguntas sinceras.", "Convide alguém para ler e conversar sobre um texto bíblico curto.", true],
+          "05-14": ["Compaixão pela fome", "Mateus 15:32", "Jesus se preocupa com a multidão que está sem alimento.", "O ensino de Jesus caminha junto com atenção às necessidades do corpo.", "Veja se alguém precisa de uma refeição antes de retomar seus compromissos.", true],
+          "05-15": ["Escutar com seriedade", "2 Reis 22:11", "Josias se comove ao ouvir a leitura da Lei.", "Uma leitura atenta pode mudar a ordem das nossas prioridades.", "Leia um pequeno trecho e identifique uma prática a rever.", true],
+          "05-16": ["Boa notícia aos aflitos", "Isaías 61:1", "O ungido anuncia boas notícias e consolo a quem sofre.", "Uma boa notícia tem peso quando chega onde há dor e cativeiro.", "Escreva uma palavra de conforto a alguém que precisa ser lembrado.", true],
+          "05-17": ["Companhias que ensinam", "Provérbios 13:20", "Andar com pessoas sábias ajuda a adquirir sabedoria.", "Com o tempo, a convivência muda o modo como pensamos e agimos.", "Peça a uma pessoa prudente que compartilhe um conselho.", true],
+          "05-18": ["Pão que sustenta", "João 6:35", "Jesus se apresenta como o pão da vida.", "A confiança em Jesus responde a uma fome que a rotina sozinha não resolve.", "Separe um tempo para ouvir a Palavra antes de buscar distrações.", true],
+          "05-19": ["Esperança que amadurece", "Romanos 5:3-5", "A perseverança nas aflições pode amadurecer o caráter e a esperança.", "O amor derramado por Deus sustenta esse processo ao longo do tempo.", "Lembre uma dificuldade que ensinou paciência e ore por quem a enfrenta agora.", true],
+          "05-20": ["Guardar e meditar", "Lucas 2:19", "Maria guarda os acontecimentos e medita sobre eles.", "Entender o significado de um momento pode pedir silêncio e tempo.", "Anote um acontecimento da semana e volte a ele com calma.", true],
+          "05-21": ["Confiar o trabalho ao Senhor", "Provérbios 16:3", "A sabedoria convida a entregar ao Senhor o que fazemos.", "A oração por um trabalho inclui abertura para corrigir o plano.", "Ore antes de iniciar uma tarefa importante e confira quem ela afeta.", true],
+          "05-22": ["Cantar na noite", "Atos 16:25", "Paulo e Silas oram e cantam enquanto estão presos.", "O louvor encontra voz mesmo em circunstâncias muito limitadas.", "Ouça ou cante um louvor quando um dia difícil estiver terminando.", true],
+          "05-23": ["Louvor enquanto há fôlego", "Salmos 150:6", "Todo ser que respira é chamado a louvar ao Senhor.", "O próprio fôlego lembra que a vida recebida pode se tornar louvor.", "Respire fundo e agradeça a Deus pela possibilidade de começar de novo.", true],
+          "05-24": ["O que você quer que eu faça?", "Marcos 10:51-52", "Jesus pergunta a Bartimeu o que ele deseja e atende seu pedido.", "O cuidado começa dando à pessoa espaço para falar por si.", "Pergunte como ajudar antes de oferecer uma solução pronta.", true],
+          "05-25": ["A alegria da manhã", "Salmos 30:5", "O choro pode durar uma noite e dar lugar à alegria pela manhã.", "A imagem da manhã oferece esperança a quem atravessa uma noite dura.", "Acenda uma luz cedo e faça uma oração por quem chora.", true],
+          "05-26": ["Trabalho que tem sentido", "1 Coríntios 15:58", "Paulo encoraja a perseverar na obra do Senhor.", "A esperança da ressurreição sustenta o trabalho fiel dos dias comuns.", "Conclua um serviço discreto que ajuda sua comunidade a continuar.", true],
+          "05-27": ["Liberdade do medo de pessoas", "Provérbios 29:25", "Temer as pessoas pode armar uma cilada, e confiar no Senhor traz segurança.", "Buscar aprovação a todo custo enfraquece decisões de consciência.", "Pratique uma escolha correta mesmo sem garantia de aprovação.", true],
+          "05-28": ["Entrar agradecendo", "Salmos 100:4", "O povo é chamado a entrar com gratidão e louvor.", "A gratidão prepara a atenção para o encontro com Deus.", "Ao chegar à igreja, agradeça por três pessoas que servem ali.", true],
+          "05-29": ["Partilha segundo a necessidade", "Atos 4:34-35", "O grupo distribui os recursos conforme a necessidade de cada pessoa.", "A partilha se torna concreta quando considera necessidades reais.", "Ajude a organizar contribuições que chegam às pessoas certas.", true],
+          "05-30": ["Poucas palavras diante de Deus", "Eclesiastes 5:2", "A sabedoria recomenda cautela ao falar diante de Deus.", "Uma oração curta e honesta pode dar espaço à reverência.", "Ore em três frases simples e faça uma pausa ao final.", true],
+          "05-31": ["Olhos abertos", "2 Reis 6:16-17", "Eliseu ora para que seu servo veja o socorro de Deus.", "O medo estreita o olhar, e a oração pede uma visão mais ampla.", "Anote um apoio real disponível diante de uma situação que assusta.", true],
+          "06-01": ["Oração quando faltam palavras", "Romanos 8:26", "O Espírito ajuda em nossa fraqueza quando não sabemos como orar.", "O silêncio de quem está cansado também pode ser entregue a Deus.", "Reserve um momento de oração mesmo que só consiga expressar poucas palavras.", true],
+          "06-02": ["Usar o que se conhece", "1 Samuel 17:38-40", "Davi deixa a armadura e leva sua funda.", "Davi age com instrumentos que sabe usar e com confiança em Deus.", "Simplifique uma tarefa usando uma habilidade que você já domina.", true],
+          "06-03": ["Permanecer na luta", "Gênesis 32:26", "Jacó se agarra ao seu oponente e pede uma bênção.", "Há perguntas que levamos a Deus por mais de uma noite.", "Retome com sinceridade uma oração que você abandonou por cansaço.", true],
+          "06-04": ["Semear sem desanimar", "Gálatas 6:9", "Paulo encoraja a continuar fazendo o bem enquanto se espera a colheita.", "A constância importa especialmente quando o resultado ainda demora.", "Retome um gesto de bondade que você abandonou por falta de retorno.", true],
+          "06-05": ["A bacia do Mestre", "João 13:14-15", "Jesus lava os pés dos discípulos e deixa um exemplo de serviço.", "A bacia ensina como exercer autoridade sem se afastar do trabalho humilde.", "Faça uma tarefa simples que deixe outra pessoa mais confortável.", true],
+          "06-06": ["Venham e vejam", "João 1:39", "Jesus convida dois discípulos a passar tempo com ele.", "O encontro com Jesus começa com um convite e espaço para permanecer.", "Convide alguém para uma leitura bíblica simples e sem pressão.", true],
+          "06-07": ["Reconhecer a primavera", "Cântico dos Cânticos 2:11-12", "A voz do poema anuncia que o inverno passou e as flores surgiram.", "As mudanças de estação podem trazer alegria a quem observa com atenção.", "Repare e compartilhe um sinal de renovação ao seu redor.", true],
+          "06-08": ["Um rebanho amado", "Lucas 12:32", "Jesus consola o pequeno rebanho com a bondade do Pai.", "O tamanho de um grupo diz pouco sobre o cuidado do Pai por ele.", "Ore com gratidão pelas pessoas que formam sua pequena comunidade.", true],
+          "06-09": ["Alegria e lágrimas repartidas", "Romanos 12:15", "Paulo ensina a alegrar-se com quem se alegra e chorar com quem chora.", "A solidariedade pede atenção ao sentimento de quem está diante de nós.", "Compartilhe a alegria ou a tristeza de alguém sem mudar o assunto para si.", true],
+          "06-10": ["Preparar em tempos bons", "Gênesis 41:35-36", "José propõe guardar alimento para os anos de fome.", "Planejar com antecedência pode proteger gente em tempos de escassez.", "Separe algo útil para uma necessidade futura da sua casa.", true],
+          "06-11": ["Entregar o fardo", "Salmos 55:22", "O salmista convida a entregar o peso ao Senhor.", "Entregar um fardo pode incluir aceitar ajuda em oração e na prática.", "Peça a alguém de confiança ajuda com uma preocupação concreta.", true],
+          "06-12": ["Adorar em espírito e verdade", "João 4:23-24", "Jesus fala da adoração que o Pai procura.", "A adoração pede sinceridade interior onde quer que aconteça.", "Cante ou ore sem repetir palavras que você não está disposto a assumir.", true],
+          "06-13": ["A bênção da paz", "Números 6:24-26", "Os sacerdotes pedem proteção, graça e paz sobre Israel.", "A bênção põe o cuidado de Deus no centro dos nossos desejos pelo outro.", "Ore pela paz de uma pessoa cujo nome você conhece.", true],
+          "06-14": ["Até quando?", "Salmos 13:1-2", "O salmista pergunta por quanto tempo continuará em aflição.", "A Bíblia dá palavras a quem está cansado de esperar.", "Leve a Deus uma pergunta que você ainda não conseguiu formular.", true],
+          "06-15": ["Calor para quem chega", "Atos 28:2", "Os habitantes de Malta acendem uma fogueira e acolhem os náufragos.", "A bondade responde a quem chega assustado e com frio.", "Receba com cuidado alguém que acaba de atravessar uma viagem difícil.", true],
+          "06-16": ["O Deus que vê", "Gênesis 16:13", "Agar reconhece o Deus que a vê.", "Em sua aflição, Agar encontra quem a enxerga e a escuta.", "Envie uma mensagem a alguém que pode estar se sentindo esquecido.", true],
+          "06-17": ["A alegria da união", "Salmos 133:1", "O salmo celebra a harmonia entre irmãos.", "A união cresce em atos pequenos de escuta, partilha e paciência.", "Ajude duas pessoas a encontrarem um horário ou decisão em comum.", true],
+          "06-18": ["Reconhecer a fidelidade", "Rute 2:12", "Boaz pede que Deus recompense a dedicação de Rute.", "Uma palavra de reconhecimento faz justiça a esforços discretos.", "Agradeça especificamente a alguém que cuida de outras pessoas.", true],
+          "06-19": ["Coração inclinado ao bem", "1 Reis 8:57-58", "Salomão pede que Deus permaneça com o povo e incline seu coração.", "A dedicação do templo também pede transformação cotidiana.", "Ore por disposição para obedecer numa área em que você costuma resistir.", true],
+          "06-20": ["Cuidar do que recebemos", "Gênesis 2:15", "O ser humano é colocado no jardim para cultivá-lo e guardá-lo.", "O cuidado com a criação começa nas coisas que estão ao nosso alcance.", "Cuide de uma planta ou recolha lixo num espaço comum.", true],
+          "06-21": ["Misericórdia que vale mais", "Oseias 6:6", "Deus dá prioridade à misericórdia e ao conhecimento dele.", "A vida religiosa encontra sua expressão em amor e fidelidade.", "Faça um gesto de misericórdia junto com sua prática de oração.", true],
+          "06-22": ["Fruto no jeito de viver", "Gálatas 5:22-23", "Paulo descreve o fruto do Espírito, incluindo amor, paz e domínio próprio.", "O fruto do Espírito amadurece nas relações e nas escolhas de cada dia.", "Escolha uma dessas qualidades e pratique-a numa conversa difícil.", true],
+          "06-23": ["Retirar-se para descansar", "Marcos 6:31", "Jesus convida os discípulos a descansar depois do trabalho.", "Descansar faz parte do ritmo de quem serve continuamente.", "Combine uma pausa real com quem tem dividido muitas tarefas com você.", true],
+          "06-24": ["Fome de justiça", "Mateus 5:6", "Jesus promete satisfação aos que têm fome e sede de justiça.", "O discípulo aprende a desejar que o bem alcance outras pessoas.", "Ore por uma injustiça concreta e encontre uma forma de ajudar.", true],
+          "06-25": ["Fé no meio da tempestade", "Mateus 8:26", "Jesus repreende a tempestade e acalma o mar.", "O medo dos discípulos se transforma em espanto diante de quem estava com eles.", "Leia a cena e fale a Jesus sobre a situação que mais te inquieta.", true],
+          "06-26": ["O ritmo das estações", "Gênesis 8:22", "Semeadura e colheita continuam enquanto durar a terra.", "A vida tem tempos de plantar e tempos de esperar.", "Nomeie uma tarefa cujo fruto ainda precisa de tempo.", true],
+          "06-27": ["O suficiente para cada casa", "Êxodo 16:18", "Cada família recolhe o maná de que precisa.", "A provisão do deserto convida a olhar também para a mesa do vizinho.", "Veja se alguém próximo precisa de uma refeição esta semana.", true],
+          "06-28": ["Orar em secreto", "Mateus 6:6", "Jesus ensina a procurar um lugar reservado para orar ao Pai.", "A oração privada abre espaço para palavras simples e sinceras.", "Separe alguns minutos de oração longe de notificações e interrupções.", true],
+          "06-29": ["Lembrado por Jesus", "Lucas 23:42-43", "Jesus acolhe o pedido do homem crucificado ao seu lado.", "A misericórdia encontra um coração que se volta a Jesus em sua última fraqueza.", "Ore por alguém que precisa ouvir sobre a possibilidade do perdão.", true],
+          "06-30": ["Bênção que atravessa fronteiras", "Salmos 67:2", "O salmo deseja que os povos conheçam o caminho de Deus.", "Nossa gratidão a Deus pode ampliar a oração pelas outras nações.", "Escolha um país que esteja nas notícias e ore por suas pessoas.", true],
+          "07-01": ["O que está na sua mão?", "Êxodo 4:2", "Deus pergunta a Moisés o que ele tem na mão.", "Um cajado comum se torna parte da missão de Moisés.", "Use hoje uma habilidade que você já tem para ajudar alguém.", true],
+          "07-02": ["Seguir a luz", "João 8:12", "Jesus se apresenta como a luz do mundo.", "Seguir Jesus dá direção para escolhas que o medo deixou confusas.", "Compare uma escolha pendente com o exemplo de Jesus nos Evangelhos.", true],
+          "07-03": ["O bem a quem discorda", "Êxodo 23:4", "A lei manda devolver o animal perdido até ao inimigo.", "A justiça continua valendo quando a relação é difícil.", "Faça o que é correto numa tarefa que envolve alguém com quem você discorda.", true],
+          "07-04": ["O pai que corre", "Lucas 15:20", "O pai vê o filho de longe e corre para abraçá-lo.", "A compaixão do pai chega ao encontro antes do discurso do filho.", "Prepare uma acolhida simples para alguém que está retornando.", true],
+          "07-05": ["Examinar com atenção", "Atos 17:11", "Os bereanos acolhem a mensagem e examinam as Escrituras.", "Receber um ensino com interesse inclui conferir seu fundamento.", "Anote uma referência do próximo culto e leia a passagem em seu contexto.", true],
+          "07-06": ["Generosidade com justiça", "Salmos 112:5", "O salmo elogia quem empresta com bondade e age com justiça.", "A generosidade pede cuidado para que a ajuda respeite quem a recebe.", "Quando puder ajudar, pergunte de que forma a pessoa prefere receber.", true],
+          "07-07": ["Esperança entre ossos secos", "Ezequiel 37:4-5", "Deus promete dar fôlego ao que parecia sem vida.", "A visão fala a um povo que já não enxergava futuro.", "Ore pela renovação de uma comunidade que atravessa desânimo.", true],
+          "07-08": ["Amor que não se compra", "Cântico dos Cânticos 8:7", "As águas não apagam o amor, e riquezas não o compram.", "A linguagem do poema dá valor a um afeto que não cabe numa negociação.", "Separe tempo para alguém querido sem esperar retorno.", true],
+          "07-09": ["Ver o interesse do outro", "Filipenses 2:3-4", "Paulo ensina a tratar os outros com humildade e atenção às necessidades deles.", "A humildade muda o que consideramos antes de decidir.", "Pergunte como um plano seu pode afetar outra pessoa antes de confirmá-lo.", true],
+          "07-10": ["Palavra que prepara para o bem", "2 Timóteo 3:16-17", "A Escritura ensina, corrige e equipa para boas obras.", "Ler a Bíblia prepara maneiras concretas de servir ao longo da semana.", "Releia uma passagem que corrige um hábito e defina um passo de mudança.", true],
+          "07-11": ["O começo do saber", "Provérbios 1:7", "O temor do Senhor é apresentado como princípio do conhecimento.", "A reverência a Deus dá direção ao que aprendemos.", "Ocupe alguns minutos de estudo com uma pergunta sobre como usar o que aprende.", true],
+          "07-12": ["Responder ao cuidado", "Salmos 116:12-14", "O salmista pergunta como retribuir o bem que recebeu do Senhor.", "A gratidão pode tomar forma num compromisso de serviço.", "Escolha um gesto de serviço como resposta ao cuidado que recebeu.", true],
+          "07-13": ["Cuidar da continuidade", "Números 27:16-17", "Moisés pede um líder que cuide do povo depois dele.", "Uma liderança cuidadosa pensa em quem continuará o trabalho.", "Explique a alguém uma tarefa que hoje só você sabe fazer.", true],
+          "07-14": ["Servir com o dom recebido", "1 Pedro 4:10", "Cada pessoa deve usar o dom recebido em favor das outras.", "Uma habilidade encontra seu propósito quando é posta a serviço.", "Ofereça um dom seu a uma necessidade identificada na comunidade.", true],
+          "07-15": ["Aprender compaixão", "Jonas 4:10-11", "Deus questiona Jonas sobre sua falta de compaixão por Nínive.", "O cuidado de Deus nos desafia a olhar para além do próprio incômodo.", "Ore por um grupo que você tem dificuldade de compreender.", true],
+          "07-16": ["Responsabilidade no lugar onde estamos", "Ester 4:14", "Mardoqueu convida Ester a refletir sobre a posição que ocupa.", "Um lugar de influência pode se tornar ocasião para proteger outros.", "Use sua voz para levantar uma necessidade pouco ouvida no seu grupo.", true],
+          "07-17": ["Sinal de aliança", "Gênesis 9:13", "O arco nas nuvens é sinal da aliança de Deus.", "Um sinal visível pode trazer à memória um compromisso duradouro.", "Ao olhar o céu, agradeça por uma promessa bíblica que te sustenta.", true],
+          "07-18": ["Orar e agradecer na rotina", "1 Tessalonicenses 5:16-18", "Paulo convida à alegria, à oração perseverante e à gratidão.", "A gratidão pode acompanhar o dia mesmo quando as circunstâncias variam.", "Use uma passagem de tempo comum, como a espera do transporte, para agradecer.", true],
+          "07-19": ["Um coração inteiro", "Salmos 86:11", "O salmista pede um coração unido para honrar o nome de Deus.", "A dispersão do coração aparece nas prioridades que disputam nossa atenção.", "Retire uma distração do tempo que você separou para orar.", true],
+          "07-20": ["Perto dos quebrantados", "Salmos 34:18", "O Senhor está perto dos corações quebrantados.", "A proximidade de Deus é consolo para quem chega sem forças.", "Ore por uma pessoa ferida e ofereça companhia, se ela desejar.", true],
+          "07-21": ["Dedicação ao que está à mão", "Eclesiastes 9:10", "O sábio convida a fazer com empenho aquilo que cabe à mão.", "O trabalho de hoje merece cuidado mesmo quando parece pequeno.", "Escolha uma tarefa comum e faça-a com toda a atenção.", true],
+          "07-22": ["Receber e praticar misericórdia", "Mateus 5:7", "Jesus chama felizes os misericordiosos.", "A misericórdia recebida encontra continuidade no modo como tratamos os outros.", "Ofereça uma segunda oportunidade numa situação em que isso seja seguro.", true],
+          "07-23": ["Oração em profundidade", "Jonas 2:2", "Jonas clama ao Senhor em meio à angústia.", "A oração pode recomeçar em um lugar em que tudo parece fechado.", "Fale com Deus no momento menos ideal do seu dia.", true],
+          "07-24": ["Água para uma sede profunda", "João 4:14", "Jesus promete água que se torna fonte de vida.", "A fala de Jesus alcança uma necessidade que vai além da sede física.", "Leve a Jesus em oração uma inquietação que não desaparece com distrações.", true],
+          "07-25": ["Uma oração humilde", "Lucas 18:13-14", "O publicano pede misericórdia e encontra justificação.", "O caminho da oração passa pela sinceridade sobre a própria necessidade.", "Comece sua oração reconhecendo uma área em que precisa de misericórdia.", true],
+          "07-26": ["Um nome de confiança", "Provérbios 22:1", "Uma boa reputação vale mais do que riquezas.", "Credibilidade cresce quando promessas pequenas são cumpridas.", "Cumpra um combinado simples que ficou para depois.", true],
+          "07-27": ["Aceitar o conselho simples", "2 Reis 5:13-14", "Naamã ouve seus servos e segue a orientação recebida.", "A humildade permite acolher uma boa sugestão de quem está abaixo na hierarquia.", "Peça opinião a alguém que costuma ser pouco ouvido.", true],
+          "07-28": ["Olhos para aprender", "Salmos 119:18", "O salmista pede olhos abertos para compreender a instrução de Deus.", "A leitura se aprofunda quando começamos dispostos a aprender.", "Antes de ler, ore pedindo atenção para algo que costuma passar despercebido.", true],
+          "07-29": ["Força para quem se sente pequeno", "Juízes 6:14-16", "Deus chama Gideão e promete estar com ele.", "Deus ouve as razões de Gideão e ainda lhe confia uma tarefa.", "Diga sim a um pequeno serviço que está ao seu alcance.", true],
+          "07-30": ["Comer para recuperar forças", "Atos 27:34-36", "Paulo encoraja a tripulação a comer em meio ao perigo.", "Em dias de crise, cuidados concretos devolvem força ao grupo.", "Ofereça uma pausa para comer a quem está trabalhando sob pressão.", true],
+          "07-31": ["Sabedoria para contar os dias", "Salmos 90:12", "Moisés pede sabedoria diante da brevidade da vida.", "Lembrar que o tempo é limitado ajuda a cuidar do que importa.", "Reserve no calendário um tempo para uma relação importante.", true],
+          "08-01": ["Oração ao despertar", "Salmos 5:3", "Pela manhã, o salmista apresenta sua oração e espera.", "Começar o dia em oração muda a disposição com que esperamos.", "Ore por uma pessoa antes de abrir as notícias de hoje.", true],
+          "08-02": ["Dividir responsabilidades", "Êxodo 18:17-18", "Jetro alerta Moisés sobre o peso de carregar tudo.", "Delegar pode proteger tanto quem serve quanto quem precisa do serviço.", "Entregue uma tarefa a alguém capaz e combine como apoiá-lo.", true],
+          "08-03": ["Esperar pela aurora", "Salmos 130:5-6", "O salmista espera pelo Senhor como quem vigia até de manhã.", "A imagem de quem espera o amanhecer dá voz à esperança paciente.", "Separe tempo para estar com alguém que atravessa uma espera longa.", true],
+          "08-04": ["O bom pastor", "João 10:11", "Jesus descreve o pastor que entrega a vida pelas ovelhas.", "O cuidado do pastor é medido pelo compromisso com o bem de quem lhe foi confiado.", "Proteja o bem de alguém mesmo que isso exija mudar seu plano.", true],
+          "08-05": ["Palavras e pensamentos", "Salmos 19:14", "O salmista pede que suas palavras e pensamentos agradem ao Senhor.", "O cuidado com a fala começa no que alimentamos por dentro.", "Releia uma mensagem delicada e retire uma frase que humilha.", true],
+          "08-06": ["Olhar primeiro para si", "Mateus 7:3-5", "Jesus pede que examinemos nossa própria falta antes de corrigir o outro.", "A correção amadurece quando reconhecemos o que também precisa mudar em nós.", "Antes de fazer uma crítica, identifique sua parte na situação.", true],
+          "08-07": ["A semente que se entrega", "João 12:24", "Jesus fala do grão que cai na terra e produz muito fruto.", "A imagem ilumina a entrega de Jesus e o fruto que dela vem.", "Renuncie a uma conveniência para favorecer uma ação de serviço.", true],
+          "08-08": ["Reconhecê-lo ao partir o pão", "Lucas 24:30-32", "Os discípulos de Emaús reconhecem Jesus à mesa.", "A presença do Ressuscitado se revela também num gesto familiar de partilha.", "Partilhe uma refeição e converse sobre uma passagem que aqueceu seu coração.", true],
+          "08-09": ["Deixar margem para os outros", "Levítico 19:9-10", "A colheita deve reservar espaço para pobres e estrangeiros.", "Até a forma de colher pode favorecer quem vive em necessidade.", "Abra espaço no orçamento para uma ajuda que caiba nas suas possibilidades.", true],
+          "08-10": ["A porta e a mesa", "Apocalipse 3:20", "Jesus chama à porta e promete comunhão a quem abre.", "A imagem da mesa fala de reaproximação para uma comunidade autossuficiente.", "Reveja uma área em que você tem tratado a oração como dispensável.", true],
+          "08-11": ["Sabedoria ao falar menos", "Provérbios 10:19", "A prudência aparece em quem contém a língua.", "A pressa em preencher silêncios pode produzir palavras desnecessárias.", "Numa conversa, deixe passar alguns segundos antes de responder.", true],
+          "08-12": ["Palavras que curam", "Provérbios 12:18", "A fala precipitada fere, e a língua sábia traz cura.", "Uma frase dita com cuidado pode acalmar uma conversa difícil.", "Substitua uma acusação por uma descrição honesta do que aconteceu.", true],
+          "08-13": ["Integridade sem plateia", "Gênesis 39:9", "José recusa trair a confiança que recebeu.", "O caráter aparece nas decisões que ninguém vai aplaudir.", "Corrija uma pequena irregularidade mesmo que ninguém a tenha notado.", true],
+          "08-14": ["Perdão sem contabilidade", "Mateus 18:21-22", "Jesus responde à pergunta de Pedro sobre quantas vezes perdoar.", "O perdão vai além de manter uma conta das ofensas.", "Ore para interromper a repetição de uma ofensa na sua memória.", true],
+          "08-15": ["O que podemos oferecer", "Atos 3:6", "Pedro oferece ao homem o que recebeu em nome de Jesus.", "Mesmo sem o recurso esperado, Pedro presta atenção e responde.", "Se não puder dar dinheiro, veja se pode oferecer tempo ou orientação.", true],
+          "08-16": ["Contar à nova geração", "Salmos 71:18", "O salmista pede tempo para anunciar a força de Deus aos que virão.", "A experiência dos mais velhos ainda pode abençoar a comunidade.", "Convide alguém mais velho a contar uma história da sua fé.", true],
+          "08-17": ["Pedir, buscar e bater", "Lucas 11:9-10", "Jesus convida a perseverar em pedir e buscar.", "A oração perseverante mantém aberta a relação de confiança com o Pai.", "Faça novamente uma oração que você considerou desistir de fazer.", true],
+          "08-18": ["Guardar o coração", "Provérbios 4:23", "O coração deve ser guardado porque dele procede a vida.", "Aquilo que cultivamos por dentro vaza para as escolhas diárias.", "Observe que tipo de conteúdo tem alimentado suas reações.", true],
+          "08-19": ["O que depende de nós", "Romanos 12:18", "Paulo recomenda viver em paz com todos, na medida do possível.", "Nossa responsabilidade pela paz tem limites e ainda assim pede iniciativa.", "Faça a parte que cabe a você numa convivência que se tornou tensa.", true],
+          "08-20": ["Paz para quem foi ferida", "Marcos 5:34", "Jesus se dirige à mulher curada e a despede em paz.", "O encontro inclui atenção pessoal e devolve dignidade à mulher.", "Ao ajudar alguém, trate-a pelo nome e deixe que ela diga o que precisa.", true],
+          "08-21": ["Confiança no perdão", "1 João 1:9", "Deus é fiel e justo para perdoar e purificar quem confessa seus pecados.", "A segurança do perdão torna possível abandonar as desculpas.", "Ore confessando uma falha e procure reparar o que ela causou.", true],
+          "08-22": ["O que merece glória", "Jeremias 9:23-24", "Deus chama o povo a valorizar conhecê-lo e compreender sua justiça.", "O prestígio perde lugar quando o caráter de Deus se torna nossa referência.", "Agradeça publicamente por um gesto de justiça que quase ninguém notou.", true],
+          "08-23": ["Escutar o Filho", "Mateus 17:5", "Na transfiguração, a voz do Pai chama os discípulos a ouvir Jesus.", "Quando o fascínio diminui, resta o convite de prestar atenção ao Filho.", "Releia uma fala de Jesus e sublinhe o que pede resposta sua.", true],
+          "08-24": ["A quem servimos", "Lucas 16:13", "Jesus ensina que Deus e as riquezas disputam a lealdade.", "O dinheiro pode ocupar um lugar que deveria pertencer à confiança em Deus.", "Reveja uma despesa à luz de uma prioridade da sua fé.", true],
+          "08-25": ["Honrar Deus cuidando do pobre", "Provérbios 14:31", "A bondade para com quem precisa honra o Criador.", "A maneira de lidar com a necessidade dos outros revela nossa fé.", "Trate com respeito alguém que busca ajuda material.", true],
+          "08-26": ["Vigiar e orar", "Mateus 26:41", "Jesus orienta os discípulos a vigiar e orar diante da tentação.", "A oração ajuda a perceber a fragilidade antes que ela decida por nós.", "Afaste uma condição que costuma facilitar uma escolha ruim e ore.", true],
+          "08-27": ["Tesouro em barro", "2 Coríntios 4:7", "Paulo compara os mensageiros a vasos frágeis que carregam um tesouro.", "A fragilidade de quem serve deixa visível de onde vem a força.", "Reconheça um limite seu sem deixar de oferecer a ajuda que pode dar.", true],
+          "08-28": ["Confiança e cântico", "Isaías 12:2", "O profeta reconhece Deus como sua salvação e força.", "A gratidão pela salvação oferece palavras para enfrentar o medo.", "Escolha uma frase de louvor para lembrar numa situação que preocupa.", true],
+          "08-29": ["O peso de hoje", "Mateus 6:34", "Jesus orienta a concentrar-se nas dificuldades do dia presente.", "Carregar antecipadamente todos os dias torna pesado o que pode ser vivido aos poucos.", "Trate de uma preocupação de hoje e deixe a pendência de amanhã anotada.", true],
+          "08-30": ["Recomeçar no torno", "Jeremias 18:4-6", "O oleiro refaz o vaso que se estragou em suas mãos.", "A imagem permite pensar em mudança sem negar o que se quebrou.", "Identifique uma parte de um plano que pode ser refeita com calma.", true],
+          "08-31": ["Lugar à mesa", "2 Samuel 9:7", "Davi oferece a Mefibosete um lugar permanente à sua mesa.", "A bondade de Davi dá a Mefibosete mais do que uma ajuda pontual.", "Inclua de forma regular alguém que costuma ficar à margem.", true],
+          "09-01": ["Oração uns pelos outros", "Tiago 5:16", "Tiago liga oração mútua, confissão e restauração.", "Partilhar um pedido com alguém confiável pode quebrar o isolamento.", "Combine um momento breve de intercessão com uma pessoa de confiança.", true],
+          "09-02": ["Costurar cuidado", "Atos 9:36", "Tabita é lembrada pelas boas obras e pela ajuda que oferecia.", "O serviço discreto ganha rosto nas pessoas que ele beneficiou.", "Use uma habilidade doméstica para ajudar alguém que precisa.", true],
+          "09-03": ["Assumir a responsabilidade", "2 Samuel 12:13", "Davi reconhece seu pecado quando Natã o confronta.", "Reconhecer um erro é o primeiro passo para lidar honestamente com o dano.", "Peça perdão por algo concreto, sem tentar transferir a culpa.", true],
+          "09-04": ["Graça na fraqueza", "2 Coríntios 12:9", "O Senhor diz que sua graça basta e seu poder se aperfeiçoa na fraqueza.", "A resposta a Paulo dá espaço para confiar mesmo quando a dificuldade permanece.", "Ore a partir de uma fraqueza real e aceite a ajuda disponível.", true],
+          "09-05": ["Escolher a vida", "Deuteronômio 30:19-20", "Moisés chama o povo a escolher a vida amando o Senhor.", "Escolhas aparentemente pequenas podem orientar uma vida inteira.", "Identifique uma escolha de hoje que favoreça a vida na sua casa.", true],
+          "09-06": ["Gratidão da manhã à noite", "Salmos 92:1-2", "O salmista celebra a bondade de Deus pela manhã e sua fidelidade à noite.", "O início e o fim do dia oferecem ocasiões diferentes para agradecer.", "Anote de manhã uma bênção e revisite-a ao fim do dia.", true],
+          "09-07": ["O amor que cuida", "João 21:15-17", "Jesus chama Pedro a cuidar do rebanho.", "O recomeço de Pedro tem como direção o cuidado com outras pessoas.", "Transforme sua disposição de servir numa ajuda com data combinada.", true],
+          "09-08": ["Reconciliação antes da oferta", "Mateus 5:23-24", "Jesus dá prioridade à reconciliação com o irmão.", "A adoração toca também nas relações que precisamos reparar.", "Procure corrigir uma ofensa antes de seguir com uma celebração.", true],
+          "09-09": ["Examinar as prioridades", "Ageu 1:5-7", "O profeta pede que o povo considere seus caminhos.", "Revisar prioridades esclarece para onde têm ido nossas forças.", "Olhe a agenda da semana e marque o que merece mais cuidado.", true],
+          "09-10": ["Amor que se entrega", "João 3:16", "Deus entrega o Filho por amor ao mundo.", "A entrega do Filho mostra a profundidade do amor de Deus.", "Ore em gratidão pela entrega de Jesus e pratique um gesto de cuidado.", true],
+          "09-11": ["Confiar com o coração inquieto", "João 14:1", "Jesus encoraja os discípulos a confiar diante da perturbação.", "As palavras de Jesus chegam a pessoas diante de uma despedida difícil.", "Leia a passagem em voz baixa antes de atravessar uma mudança.", true],
+          "09-12": ["Atravessar acompanhado", "Isaías 43:2", "Deus promete estar com o seu povo ao atravessar águas e fogo.", "A presença prometida acompanha o povo dentro da travessia.", "Ore por alguém que ainda está no meio de uma dificuldade.", true],
+          "09-13": ["Testemunhas onde estamos", "Atos 1:8", "Jesus promete o poder do Espírito para o testemunho dos discípulos.", "O testemunho parte do lugar onde somos conhecidos e se espalha.", "Ore por oportunidade de explicar sua fé com respeito numa conversa comum.", true],
+          "09-14": ["Chamados pelo nome", "João 20:16", "Maria reconhece Jesus quando ele a chama pelo nome.", "O Ressuscitado encontra Maria em sua tristeza e fala pessoalmente com ela.", "Em uma conversa, chame a pessoa pelo nome e escute sua história.", true],
+          "09-15": ["O pastor que carrega", "Isaías 40:11", "O Senhor reúne os cordeiros e conduz com cuidado.", "O cuidado de Deus respeita o passo de quem precisa ser carregado.", "Acompanhe no ritmo dela uma pessoa que caminha mais devagar.", true],
+          "09-16": ["Paciência para o tempo certo", "Habacuque 2:3", "A visão tem seu tempo determinado e pede espera.", "A urgência de quem espera pode conviver com a confiança na resposta.", "Evite apressar uma decisão que precisa de amadurecimento.", true],
+          "09-17": ["Contar o que Deus fez", "1 Crônicas 16:8", "O povo é chamado a agradecer e divulgar os feitos do Senhor.", "O testemunho nasce da memória e ajuda outros a agradecer.", "Conte em poucas palavras uma ajuda de Deus que marcou você.", true],
+          "09-18": ["Verdade sem ferir", "Salmos 15:2-3", "O salmista descreve uma vida íntegra, com fala verdadeira e sem calúnia.", "A honestidade inclui cuidado com a reputação alheia.", "Interrompa sua participação em uma conversa baseada em rumores.", true],
+          "09-19": ["Compaixão ao ouvir chorar", "Êxodo 2:6", "A filha de Faraó vê o bebê e se compadece.", "O choro do menino interrompe a rotina e pede uma resposta.", "Dê atenção a um pedido de ajuda que chegou fora de hora.", true],
+          "09-20": ["Misericórdia parecida com a do Pai", "Lucas 6:36", "Jesus chama os discípulos a praticar a misericórdia do Pai.", "A misericórdia pode mudar o rumo de uma conversa que viraria condenação.", "Faça uma pergunta que ajude a compreender alguém antes de julgá-lo.", true],
+          "09-21": ["Separação impossível", "Romanos 8:38-39", "Paulo afirma que nada pode separar os fiéis do amor de Deus em Cristo.", "O amor de Cristo sustenta a esperança diante de perdas que parecem definitivas.", "Leia essa promessa devagar e ore por alguém que se sente abandonado.", true],
+          "09-22": ["Semear em condições imperfeitas", "Eclesiastes 11:4", "Quem espera pelo vento ideal pode deixar de semear.", "Esperar pela condição perfeita pode impedir um começo possível.", "Faça uma versão simples de algo que você vive adiando.", true],
+          "09-23": ["O olhar que alcança o coração", "1 Samuel 16:7", "Deus ensina Samuel a olhar além da aparência.", "Nossas primeiras impressões conhecem pouco da história do outro.", "Antes de julgar alguém, faça uma pergunta que ajude a entendê-lo.", true],
+          "09-24": ["Justiça como prática", "Provérbios 21:3", "Fazer justiça é mais agradável ao Senhor do que oferecer sacrifícios.", "A devoção se torna visível quando decisões comuns se tornam mais justas.", "Corrija uma vantagem que você recebeu por causa de uma injustiça.", true],
+          "09-25": ["Luz que permanece", "João 1:5", "A luz brilha nas trevas, e as trevas não prevalecem sobre ela.", "A esperança cristã se apoia numa luz que a escuridão não vence.", "Ore pela luz de Cristo num lugar que você tem vontade de abandonar.", true],
+          "09-26": ["Provisão em Sarepta", "1 Reis 17:14", "Deus promete que a farinha e o azeite durarão durante a seca.", "A história da viúva coloca confiança e partilha na mesma cozinha.", "Prepare uma porção a mais, se puder, e ofereça a alguém.", true],
+          "09-27": ["Conter a mão", "1 Samuel 24:6-7", "Davi impede seus homens de ferir Saul.", "Ter poder para revidar torna ainda mais importante escolher a contenção.", "Recuse a oportunidade de expor uma pessoa que te feriu.", true],
+          "09-28": ["Alegria que ganha voz", "Salmos 98:4", "A terra inteira é convidada a cantar ao Senhor.", "O louvor reúne vozes com experiências diferentes.", "Participe de um cântico conhecido e preste atenção à voz de quem canta junto.", true],
+          "09-29": ["Abrir a mão", "Deuteronômio 15:7-8", "Israel é chamado a abrir a mão para o irmão necessitado.", "A generosidade requer que enxerguemos pessoas, além de despesas.", "Planeje uma forma discreta de ajudar alguém esta semana.", true],
+          "09-30": ["Presença até o fim", "Mateus 28:20", "Jesus promete estar com os discípulos todos os dias.", "A missão começa e continua apoiada na presença de Jesus.", "Ore por quem ensina e serve na igreja durante os dias comuns.", true],
+          "10-01": ["Um gesto que permanece", "Marcos 14:6-9", "Jesus defende a mulher que o unge e diz que seu gesto será lembrado.", "Um ato de amor pode ter valor que quem observa ainda não entende.", "Agradeça a alguém por um cuidado que outras pessoas poderiam achar desnecessário.", true],
+          "10-02": ["Deus junto aos vulneráveis", "Salmos 146:7-9", "O Senhor sustenta pessoas oprimidas, estrangeiros e desamparados.", "O louvor inclui lembrar quem mais precisa de justiça.", "Descubra como apoiar um serviço local que acolhe pessoas vulneráveis.", true],
+          "10-03": ["Oferta de coração", "Êxodo 35:29", "Homens e mulheres oferecem voluntariamente para a obra.", "A generosidade floresce quando existe liberdade para contribuir.", "Ofereça um pouco do seu tempo a uma necessidade que você conhece.", true],
+          "10-04": ["Medidas honestas", "Provérbios 11:1", "O Senhor reprova balanças falsas e aprova medidas justas.", "A justiça também se decide em preços e contas pequenas.", "Revise uma conta ou medida para ter certeza de que é justa.", true],
+          "10-05": ["Coragem compartilhada", "Juízes 4:9", "Débora aceita acompanhar Baraque na missão.", "A presença de uma pessoa fiel pode encorajar outra a agir.", "Ofereça companhia a alguém que precisa enfrentar uma tarefa difícil.", true],
+          "10-06": ["O próximo na prática", "Levítico 19:18", "Deus orienta o povo a amar o próximo como a si mesmo.", "Amar pode começar pela renúncia a uma pequena vingança.", "Troque uma indireta por uma conversa respeitosa, se for apropriado.", true],
+          "10-07": ["Amar a Deus e ao próximo", "Mateus 22:37-39", "Jesus reúne o amor a Deus e o amor ao próximo como grandes mandamentos.", "A devoção ganha expressão no cuidado que oferecemos perto de casa.", "Escolha um ato de amor ao próximo para acompanhar sua oração hoje.", true],
+          "10-08": ["Ouvir uma queixa justa", "Atos 6:1-4", "A comunidade responde à falta de cuidado com algumas viúvas.", "Uma queixa pode revelar quem ficou de fora de uma boa iniciativa.", "Pergunte a alguém que usa um serviço como ele poderia ser mais acessível.", true],
+          "10-09": ["Coragem apoiada em comunidade", "Ester 4:16", "Ester pede que o povo jejue antes de sua decisão.", "Ela enfrenta o risco sabendo que outras pessoas amparam seu passo.", "Peça oração a alguém de confiança antes de uma conversa difícil.", true],
+          "10-10": ["Olhos voltados a Deus", "2 Crônicas 20:12", "Josafá admite que não sabe o que fazer e volta os olhos ao Senhor.", "A oração pode começar com uma admissão sincera de impotência.", "Ore em voz baixa sobre uma situação para a qual faltam respostas.", true],
+          "10-11": ["Semear entre lágrimas", "Salmos 126:5-6", "O salmo associa a semeadura entre lágrimas à alegria da colheita.", "Continuar a semear em tempos difíceis pode ser um ato de esperança.", "Faça um pequeno bem hoje, mesmo que ninguém veja seu fruto ainda.", true],
+          "10-12": ["Aprender a escutar", "1 Samuel 3:10", "Samuel se dispõe a ouvir quando Deus o chama.", "O silêncio pode preparar o coração para receber uma palavra.", "Leia um parágrafo da Bíblia devagar e reserve um minuto para refletir.", true],
+          "10-13": ["Amor com obra e verdade", "1 João 3:18", "João chama a amar de maneira verdadeira e concreta.", "Uma ação preparada com cuidado confirma o que antes era promessa.", "Cumpra um gesto de ajuda que você vinha dizendo que faria.", true],
+          "10-14": ["O Príncipe da Paz", "Isaías 9:6", "O profeta anuncia um menino associado ao governo e à paz.", "A esperança bíblica de paz alcança tanto nossa casa quanto nossa comunidade.", "Ore pela sua família e por uma cidade que precisa de paz.", true],
+          "10-15": ["Abençoados para abençoar", "Gênesis 12:2", "Deus chama Abrão para se tornar uma bênção.", "Aquilo que recebemos pode alcançar gente além da nossa casa.", "Compartilhe com alguém uma oportunidade que você recebeu.", true],
+          "10-16": ["A luz da madrugada", "Lucas 1:78-79", "Zacarias anuncia luz para quem está na escuridão e passos rumo à paz.", "A misericórdia de Deus é retratada como luz abrindo caminho.", "Faça um gesto que torne mais tranquilo o dia de alguém.", true],
+          "10-17": ["Um copo de água", "Mateus 10:42", "Jesus reconhece o valor de oferecer água a um pequeno.", "Um cuidado simples ganha importância conforme a necessidade de quem o recebe.", "Ofereça água ou outra ajuda básica a alguém em serviço hoje.", true],
+          "10-18": ["Dar pão mesmo na discordância", "Provérbios 25:21", "A sabedoria orienta a alimentar até o inimigo que tem fome.", "A necessidade de uma pessoa merece atenção mesmo quando há conflito.", "Ofereça um gesto de cortesia numa convivência difícil.", true],
+          "10-19": ["A espera confiante", "Lamentações 3:25-26", "O texto chama de boa a espera silenciosa pela salvação do Senhor.", "Há momentos em que perseverar significa permanecer aberto ao socorro de Deus.", "Faça um pequeno intervalo em silêncio ao lembrar de uma oração antiga.", true],
+          "10-20": ["O clamor no deserto", "Gênesis 21:17", "Deus ouve o menino e chama Agar.", "O sofrimento de uma criança merece escuta e cuidado.", "Pergunte a uma criança da sua família como foi a semana e escute com calma.", true],
+          "10-21": ["Construir sobre a rocha", "Mateus 7:24-25", "Quem ouve e pratica Jesus é comparado a quem constrói sobre rocha.", "A prática sustenta a fé quando chegam circunstâncias que abalam a casa.", "Escolha uma instrução de Jesus e coloque-a em prática antes de dormir.", true],
+          "10-22": ["Descansar para seguir", "1 Reis 19:5-8", "Elias recebe alimento e descanso antes de continuar.", "Deus cuida do profeta cansado também por meio do sono e do alimento.", "Faça uma refeição tranquila antes de exigir mais de si hoje.", true],
+          "10-23": ["Correr olhando para Jesus", "Hebreus 12:1-2", "A jornada da fé é comparada a uma corrida perseverante com os olhos em Jesus.", "Deixar um peso desnecessário pode liberar forças para continuar.", "Remova um obstáculo que tem dificultado uma prática importante da sua fé.", true],
+          "10-24": ["Servir na própria casa", "Josué 24:15", "Josué declara a escolha de servir ao Senhor com sua casa.", "Nossa fé aparece nas prioridades que repetimos dentro de casa.", "Escolha uma maneira de servir a Deus junto de alguém da sua família.", true],
+          "10-25": ["Exemplo desde cedo", "1 Timóteo 4:12", "Paulo orienta Timóteo a ser exemplo na fala, na conduta, no amor, na fé e na pureza.", "A juventude pode oferecer à igreja um exemplo que merece ser recebido.", "Reconheça um bom exemplo de alguém mais jovem e diga isso à pessoa.", true],
+          "10-26": ["Paz na divisão", "Gênesis 13:8-9", "Abrão oferece a Ló a primeira escolha para evitar a contenda.", "Abrir mão de uma vantagem pode preservar uma relação.", "Numa escolha simples, ofereça à outra pessoa a primeira opção.", true],
+          "10-27": ["Ensina-me o caminho", "Salmos 25:4-5", "O salmista pede que Deus o ensine e o guie na verdade.", "Pedir direção inclui disposição para rever a rota.", "Ore e busque um conselho antes de fechar uma decisão importante.", true],
+          "10-28": ["Compaixão pelas multidões", "Mateus 9:36", "Jesus vê as pessoas cansadas e se compadece delas.", "A compaixão de Jesus começa quando seu olhar percebe o abatimento coletivo.", "Preste atenção a uma necessidade repetida entre as pessoas que você encontra.", true],
+          "10-29": ["Coragem em meio às aflições", "João 16:33", "Jesus anuncia aflições e encoraja os discípulos com sua vitória.", "A paz em Jesus pode acompanhar quem enfrenta dificuldades reais.", "Interceda por alguém cuja fé passa por uma aflição concreta.", true],
+          "10-30": ["Crescimento que não controlamos", "Marcos 4:26-27", "O agricultor semeia, e a terra produz enquanto ele trabalha e descansa.", "O serviço fiel admite que parte do crescimento escapa ao nosso controle.", "Depois de fazer sua parte, dê tempo para o resultado aparecer.", true],
+          "10-31": ["Oração que permanece", "Daniel 6:10", "Daniel conserva seu hábito de oração diante de uma proibição.", "Uma prática estabelecida sustenta a fé quando as circunstâncias mudam.", "Escolha um horário simples que possa reservar regularmente para orar.", true],
+          "11-01": ["Sabedoria em tempos de mudança", "Daniel 2:21", "Daniel reconhece que Deus governa os tempos e concede sabedoria.", "Mudanças nos colocam diante da necessidade de discernir outra vez.", "Ore por sabedoria diante de uma mudança que você não controla.", true],
+          "11-02": ["Coragem com domínio próprio", "2 Timóteo 1:7", "Deus concede poder, amor e domínio próprio.", "A coragem do discípulo caminha junto com o cuidado pelo outro.", "Numa conversa difícil, prepare uma frase firme que ainda preserve o respeito.", true],
+          "11-03": ["Amor disposto a se entregar", "João 15:13", "Jesus descreve o grande amor de quem entrega a vida pelos amigos.", "O amor interessado no bem do outro aceita custos reais.", "Escolha uma inconveniência pequena que possa aliviar o dia de um amigo.", true],
+          "11-04": ["Aquietar-se diante de Deus", "Salmos 46:10", "O salmo chama a reconhecer a soberania de Deus em meio ao conflito.", "Aquietar-se pede coragem quando tudo convida a reagir imediatamente.", "Fique um minuto em silêncio antes de responder à próxima notificação.", true],
+          "11-05": ["Ouvir antes de responder", "Provérbios 18:13", "Responder sem ter ouvido é apresentado como insensatez.", "Uma pergunta a mais pode evitar uma resposta injusta.", "Repita com suas palavras o que entendeu antes de discordar.", true],
+          "11-06": ["Fé que chega às mãos", "Tiago 2:15-17", "Tiago mostra a insuficiência de palavras piedosas sem ajuda material.", "A fé se torna visível quando responde de fato ao que falta ao próximo.", "Se alguém pedir ajuda, veja se há um item concreto que você possa suprir.", true],
+          "11-07": ["Construir com encorajamento", "1 Tessalonicenses 5:11", "Paulo pede que os discípulos se encorajem e edifiquem mutuamente.", "O encorajamento ajuda a pessoa a reconhecer um bem que já está crescendo.", "Diga a alguém exatamente o que você viu de bom no esforço dela.", true],
+          "11-08": ["Acolher como Cristo", "Romanos 15:7", "Paulo pede que os discípulos se acolham como Cristo os acolheu.", "Quem foi recebido por Cristo aprende a criar espaço para outras pessoas.", "Na próxima reunião, procure alguém que ainda não conhece bem e acolha-o.", true],
+          "11-09": ["Alegria de dar", "Atos 20:35", "Paulo lembra a palavra de Jesus sobre a alegria de dar.", "A generosidade pode mudar o modo como avaliamos o nosso dia.", "Compartilhe com alguém uma coisa útil que está sobrando.", true],
+          "11-10": ["A mão que sustenta", "Isaías 41:10", "Deus promete fortalecer e sustentar seu povo.", "A promessa dá companhia para um caminho que ainda exige coragem.", "Escreva um lembrete da presença de Deus para reler na próxima dificuldade.", true],
+          "11-11": ["Levar cargas juntos", "Gálatas 6:2", "Paulo ensina a carregar as cargas uns dos outros.", "Carregar junto pede atenção ao que pesa de verdade para a outra pessoa.", "Pergunte qual tarefa você poderia assumir para aliviar alguém.", true],
+          "11-12": ["Uma mesa aberta", "Gênesis 18:3-5", "Abraão oferece água e alimento aos visitantes.", "A hospitalidade começa prestando atenção a necessidades simples.", "Ofereça água ou um lugar para sentar a quem chegar cansado.", true],
+          "11-13": ["Disponibilidade de Maria", "Lucas 1:38", "Maria responde com entrega ao chamado que recebe.", "A confiança de Maria abre caminho para uma responsabilidade que mudará sua vida.", "Ore por disposição para aceitar uma tarefa que você compreende aos poucos.", true],
+          "11-14": ["Continuar o bem", "2 Tessalonicenses 3:13", "Paulo encoraja os irmãos a não cansarem de fazer o bem.", "A constância preserva obras que perderam a novidade.", "Volte a servir num gesto que já beneficiou sua comunidade.", true],
+          "11-15": ["Amizade fiel", "1 Samuel 20:42", "Davi e Jônatas reafirmam seu compromisso de amizade.", "A amizade amadurece quando há fidelidade em tempos difíceis.", "Procure um amigo que atravessa uma transição difícil.", true],
+          "11-16": ["Fidelidade qualquer que seja o desfecho", "Daniel 3:17-18", "Os amigos de Daniel permanecem fiéis diante da fornalha.", "A confiança em Deus sustenta a fidelidade mesmo sob risco real.", "Escreva uma convicção que deseja manter independentemente do resultado.", true],
+          "11-17": ["Palavras que edificam", "Efésios 4:29", "Paulo orienta que a fala favoreça quem a escuta.", "Uma palavra útil leva em conta a necessidade de quem a recebe.", "Reescreva uma crítica para que ela ofereça uma orientação concreta.", true],
+          "11-18": ["Procurar quem ficou para trás", "Mateus 18:12-14", "O pastor procura a ovelha que se perdeu.", "A atenção de Deus alcança quem se distanciou do grupo.", "Procure alguém que vinha participando e deixou de aparecer.", true],
+          "11-19": ["O valor dos começos pequenos", "Zacarias 4:10", "O profeta desmonta o desprezo pelos inícios modestos.", "Uma obra pequena pode ser digna de cuidado desde o primeiro dia.", "Reconheça em voz alta um progresso discreto de uma pessoa próxima.", true],
+          "11-20": ["Orar pela paz da cidade", "Salmos 122:6", "O povo é chamado a pedir paz para Jerusalém.", "A oração pela paz pode se tornar cuidado concreto pelo lugar onde vivemos.", "Ore por um bairro onde há conflito ou insegurança.", true],
+          "11-21": ["Onde você está?", "Gênesis 3:9", "Deus chama o homem que se escondeu.", "A pergunta abre espaço para sair do esconderijo e dizer a verdade.", "Conte a Deus em oração algo que você tem evitado encarar.", true],
+          "11-22": ["Reparar o prejuízo", "Lucas 19:8", "Zaqueu propõe repartir seus bens e restituir a quem prejudicou.", "O encontro com Jesus chega também à maneira de lidar com o dinheiro.", "Dê um passo para reparar um prejuízo que você causou.", true],
+          "11-23": ["Luz que aponta para o Pai", "Mateus 5:14-16", "As boas obras devem levar outros a glorificar o Pai.", "Uma ação transparente pode tornar visível a bondade de Deus.", "Faça um serviço útil de modo que a gratidão seja maior que a sua exposição.", true],
+          "11-24": ["Feridas tratadas", "Salmos 147:3", "Deus cura os de coração quebrado e trata suas feridas.", "Cuidado paciente dá espaço à recuperação de quem sofreu.", "Pergunte a alguém em recuperação do que precisa esta semana.", true],
+          "11-25": ["Estimular o amor", "Hebreus 10:24-25", "O texto chama os irmãos a se reunirem e estimularem boas obras.", "A comunhão anima a perseverar e a prestar atenção uns aos outros.", "Convide alguém a participar de uma atividade que favorece o serviço.", true],
+          "11-26": ["Pagamento justo", "Deuteronômio 24:14-15", "O trabalhador necessitado deve receber pontualmente.", "Atrasos pequenos para uns podem pesar muito para outros.", "Confira se há um pagamento que você pode acertar hoje.", true],
+          "11-27": ["Quando as forças faltam", "Salmos 73:26", "O salmista reconhece em Deus a força do coração.", "Há dias em que se apoiar em Deus começa por admitir os próprios limites.", "Reduza uma exigência pessoal e ore por forças para o essencial.", true],
+          "11-28": ["Atenção ao que Jesus disser", "João 2:5", "Maria orienta os serventes a fazer o que Jesus mandar.", "A atenção às palavras de Jesus antecede o gesto de obediência.", "Escolha uma instrução breve de Jesus para colocar em prática.", true],
+          "11-29": ["Coragem para a próxima etapa", "Josué 1:9", "Deus encoraja Josué e promete estar com ele.", "A coragem de Josué nasce de uma companhia prometida.", "Comece uma tarefa adiada com uma oração breve.", true],
+          "11-30": ["Estudar, praticar, ensinar", "Esdras 7:10", "Esdras se dedica a aprender, praticar e ensinar a Lei.", "A prática dá corpo ao que temos vontade de ensinar.", "Escolha uma instrução bíblica simples e coloque-a em prática hoje.", true],
+          "12-01": ["De onde vem o socorro?", "Salmos 121:1-2", "O salmista reconhece que seu socorro vem do Criador.", "Levantar os olhos pode interromper a sensação de carregar tudo sozinho.", "Faça uma pausa durante uma caminhada e ore por socorro.", true],
+          "12-02": ["Aprender com a formiga", "Provérbios 6:6-8", "A formiga prepara seu alimento na estação apropriada.", "Preparar-se com constância poupa correria quando a necessidade chega.", "Prepare hoje um detalhe da tarefa de amanhã.", true],
+          "12-03": ["Sabedoria que gera paz", "Tiago 3:17", "A sabedoria que vem do alto é pacífica, misericordiosa e sincera.", "Discernimento cristão aparece nos frutos que uma decisão deixa.", "Avalie o modo como você conduziu uma conversa difícil e repare o que for preciso.", true],
+          "12-04": ["A fé entre tarefas", "Deuteronômio 6:6-7", "A Palavra deve ser lembrada em casa e ao longo do caminho.", "Conversas simples podem formar a fé no meio da rotina.", "Converse sobre uma leitura bíblica durante uma refeição.", true],
+          "12-05": ["Força mansa", "Números 12:3", "Moisés é descrito como alguém de grande mansidão.", "A forma de responder a uma acusação também expressa força.", "Numa discordância, diminua o tom e deixe a outra pessoa terminar.", true],
+          "12-06": ["Renovar a maneira de pensar", "Romanos 12:2", "Paulo chama a uma transformação da mente para discernir a vontade de Deus.", "Mudar o pensamento pode anteceder a mudança de um hábito.", "Reavalie uma conclusão automática à luz do que você aprendeu na Palavra.", true],
+          "12-07": ["O valor da pequena oferta", "Marcos 12:43-44", "Jesus nota a oferta da viúva e sua profundidade.", "A medida de Jesus considera o que aquele gesto significa para quem oferece.", "Agradeça um gesto pequeno sem compará-lo às contribuições alheias.", true],
+          "12-08": ["Coragem para Recomeçar", "Lamentações 3:22-23", "As misericórdias do Senhor são a causa de não sermos consumidos; elas se renovam cada manhã.", "Ontem pode ter sido um dia difícil ou marcado por falhas, mas cada novo amanhecer traz recomeço. A graça diária nos convida a levantar, aprender e seguir em frente sem culpa paralisante.", "Deixe para trás o peso de um erro recente, peça perdão se necessário e dê hoje um passo simples de recomeço."],
+          "12-09": ["Fidelidade nas Pequenas Coisas", "Lucas 16:10", "Quem é fiel no pouco também é fiel no muito.", "Grandes conquistas nascem de hábitos diários silenciosos: uma palavra gentil, um compromisso cumprido, paciência em casa e honestidade quando ninguém está olhando.", "Faça bem feito hoje uma tarefa simples que você costuma deixar de lado ou fazer com pressa."],
+          "12-10": ["Direção em Meio às Escolhas", "Salmos 119:105", "A tua palavra é lâmpada que ilumina os meus passos e luz que clareia o meu caminho.", "Muitas vezes queremos enxergar o ano inteiro de uma só vez, mas Deus costuma dar clareza suficiente para o passo de hoje. Quando entregamos nossas decisões à Palavra, a ansiedade perde espaço.", "Antes de tomar uma decisão importante hoje, pare por dois minutos em oração e peça discernimento para agir com calma e sabedoria."],
+          "12-11": ["Descanso Sob Cuidado", "Salmos 23:1-2", "O Senhor é o meu pastor; nada me faltará. Ele me faz repousar em pastos verdejantes.", "Cuidar da família, trabalhar e lidar com imprevistos cansa. Ter o Senhor como pastor não significa ausência de desafios, mas a certeza de que você não caminha sozinho nem precisa carregar tudo na própria força.", "Identifique uma preocupação que está tirando o seu sossego hoje e entregue-a conscientemente nas mãos de Deus."],
+          "12-12": ["Confiança Além do que se Vê", "Provérbios 3:5", "Confia no Senhor de todo o teu coração e não te estribes no teu próprio entendimento.", "Nossa lógica humana tenta calcular todos os cenários, mas nem sempre enxerga o quadro completo. Confiar é escolher obedecer e manter a paz mesmo quando os motivos ainda não estão claros.", "Evite tirar conclusões precipitadas hoje; busque ouvir, observar com paciência e reagir com mansidão."],
+          "12-13": ["Força Renovada no Dia a Dia", "Isaías 40:31", "Mas os que esperam no Senhor renovam as suas forças; sobem com asas como águias.", "O cansaço físico e emocional faz parte da rotina. Esperar no Senhor não é ficar parado, mas buscar fôlego espiritual para continuar servindo e amando sem perder a esperança.", "Reserve um pequeno momento hoje para desacelerar, respirar fundo e renovar a sua mente antes de continuar as tarefas."],
+          "12-14": ["Paz que Guarda o Coração", "Filipenses 4:6-7", "Não andeis ansiosos por coisa alguma; antes em tudo sejam as vossas petições conhecidas diante de Deus.", "A ansiedade costuma antecipar problemas que ainda nem aconteceram. Transformar cada preocupação em oração muda o foco do problema para Aquele que governa todas as coisas.", "Sempre que sentir o peito apertar por causa de algo pendente, transforme esse pensamento em uma frase curta de oração."],
+          "12-15": ["Onde o coração repousa", "Mateus 6:21", "O coração acompanha aquilo que tratamos como tesouro.", "As prioridades do coração aparecem no uso habitual do tempo e dos recursos.", "Confira o que recebeu mais tempo seu nesta semana.", true],
+          "12-16": ["Esperança entre perguntas", "Jó 19:25", "Jó afirma que seu redentor vive.", "A confiança de Jó se faz ouvir mesmo no meio de perguntas sem resposta.", "Ore por alguém que precisa de esperança em uma situação sem solução imediata.", true],
+          "12-17": ["Presença leal", "Rute 1:16", "Rute decide permanecer com Noemi e seguir seu caminho.", "A lealdade de Rute ganha forma em presença concreta.", "Faça uma visita ou ligação a alguém em fase de mudança.", true],
+          "12-18": ["Dormir em paz", "Salmos 4:8", "O salmista repousa seguro porque confia no Senhor.", "A oração da noite pode pôr as preocupações de volta no seu devido lugar.", "Antes de deitar, diga a Deus qual preocupação você entrega a ele.", true],
+          "12-19": ["Perdoar como quem recebeu perdão", "Efésios 4:32", "Paulo convida à bondade, à compaixão e ao perdão.", "O perdão recebido em Cristo dá base para tratar feridas sem apego à vingança.", "Ore pela disposição de perdoar, respeitando o tempo e os limites necessários.", true],
+          "12-20": ["Buscar o bem da cidade", "Jeremias 29:7", "Os exilados são chamados a procurar a paz da cidade onde vivem.", "É possível servir ao lugar presente mesmo sentindo saudade de outro.", "Colabore com uma ação útil para a rua ou o bairro onde mora.", true],
+          "12-21": ["Julgar com bondade", "Zacarias 7:9-10", "Deus pede decisões justas e misericordiosas, sem opressão dos frágeis.", "Condições diferentes pedem que a justiça preste atenção à vida concreta.", "Ao avaliar alguém, descubra que obstáculos essa pessoa enfrentou.", true],
+          "12-22": ["Alimento para a vida", "Mateus 4:4", "Jesus afirma que a vida depende também da palavra que procede de Deus.", "É possível cuidar do corpo e ainda perceber a fome da alma.", "Leia um trecho do Evangelho antes de uma refeição.", true],
+          "12-23": ["Jesus chorou", "João 11:35", "Jesus chora diante da perda de Lázaro.", "O choro de Jesus dá dignidade ao luto e à amizade.", "Se alguém compartilhar uma perda, dê espaço para falar e para chorar.", true],
+          "12-24": ["Uma manjedoura na noite", "Lucas 2:7", "Maria dá à luz Jesus e o deita numa manjedoura.", "Na véspera de Natal, a simplicidade da cena ajuda a acolher a proximidade de Deus.", "Antes da celebração, leia o relato do nascimento em família ou em silêncio.", true],
+          "12-25": ["Alegria de Natal", "Lucas 2:10-11", "O anjo anuncia aos pastores o nascimento do Salvador.", "A boa notícia de Natal chega primeiro a quem estava trabalhando no campo.", "Leve uma mensagem de alegria a alguém que precisou trabalhar hoje.", true],
+          "12-26": ["Voltar louvando", "Lucas 2:20", "Os pastores voltam glorificando a Deus pelo que viram e ouviram.", "A alegria do Natal pode acompanhar a volta às tarefas habituais.", "Agradeça por um encontro destes dias e mantenha contato com alguém que esteve presente.", true],
+          "12-27": ["Oração e vigilância", "Neemias 4:9", "O povo ora e organiza a guarda enquanto reconstrói.", "Cuidado prático e dependência de Deus podem caminhar juntos.", "Depois de orar por segurança, confira uma medida de proteção ao seu alcance.", true],
+          "12-28": ["Uma lâmpada na escuridão", "2 Samuel 22:29", "Davi reconhece que o Senhor clareia suas trevas.", "A orientação de Deus pode aparecer na coragem de dar o próximo passo.", "Identifique uma próxima ação sensata e ore por ela.", true],
+          "12-29": ["Lembrar de agradecer", "Lucas 17:15-16", "Um dos curados retorna para agradecer a Jesus.", "Voltar para agradecer completa um encontro que poderia acabar na pressa.", "Agradeça hoje a alguém por um favor antigo.", true],
+          "12-30": ["O peso repartido", "Números 11:16-17", "Deus chama anciãos para dividir a carga de Moisés.", "Receber ajuda faz parte do cuidado com quem serve.", "Peça apoio específico antes que o cansaço se torne insustentável.", true],
+          "12-31": ["Todas as coisas novas", "Apocalipse 21:5", "Aquele que está no trono anuncia que faz novas todas as coisas.", "A esperança do futuro de Deus renova o modo de viver o presente.", "Ao encerrar o ano, agradeça pelo que foi restaurado e entregue a Deus o que ainda espera renovação.", true]
+        };
+        const wordDateInLisbon = new Intl.DateTimeFormat('pt-PT', {
+          timeZone: 'Europe/Lisbon', year: 'numeric', month: 'numeric', day: 'numeric'
+        });
 
-        function formatDatePT(date) {
-          return `${date.getDate()} de ${monthsPT[date.getMonth()]} de ${date.getFullYear()}`;
+        function getWordToday(now = new Date()) {
+          const parts = Object.fromEntries(wordDateInLisbon.formatToParts(now).map(({type, value}) => [type, value]));
+          return new Date(Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)));
         }
 
-        function getDayOfYear(date) {
-          const start = new Date(date.getFullYear(), 0, 0);
-          const diff = date - start;
-          const oneDay = 1000 * 60 * 60 * 24;
-          return Math.floor(diff / oneDay);
+        function formatDatePT(date) {
+          return `${date.getUTCDate()} de ${monthsPT[date.getUTCMonth()]} de ${date.getUTCFullYear()}`;
         }
 
         function getWordByDate(date) {
-          const dayOfYear = getDayOfYear(date);
-          const idx = (dayOfYear - 1) % baseWords.length;
-          const base = baseWords[idx];
-          return {
-            date: new Date(date),
-            tema: base.tema,
-            ref: base.ref,
-            trecho: base.trecho,
-            meditacao: base.meditacao,
-            aplicacao: base.aplicacao
-          };
+          const [tema, ref, trecho, meditacao, aplicacao, parafrase = false] = calendarWords[date.toISOString().slice(5, 10)];
+          return {date: new Date(date), tema, ref, trecho, meditacao, aplicacao, parafrase};
         }
 
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
+        function wordVerseText(entry) {
+          return entry.parafrase ? entry.trecho : `“${entry.trecho}”`;
+        }
+
+        let today = getWordToday();
         let selectedDate = new Date(today);
 
         const palavraDayBadge = document.getElementById('palavraDayBadge');
@@ -3513,9 +3915,7 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
         const palavraHistoryList = document.getElementById('palavraHistoryList');
 
         function isSameDay(d1, d2) {
-          return d1.getFullYear() === d2.getFullYear() &&
-                 d1.getMonth() === d2.getMonth() &&
-                 d1.getDate() === d2.getDate();
+          return d1.getTime() === d2.getTime();
         }
 
         function renderSevenDayHistory() {
@@ -3524,7 +3924,7 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
 
           for (let offset = 1; offset <= 7; offset++) {
             const histDate = new Date(today);
-            histDate.setDate(today.getDate() - offset);
+            histDate.setUTCDate(today.getUTCDate() - offset);
             const item = getWordByDate(histDate);
             const isSelected = isSameDay(histDate, selectedDate);
 
@@ -3565,7 +3965,9 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
 
           if (palavraTheme) palavraTheme.innerText = entry.tema;
           if (palavraVerseBox) {
-            palavraVerseBox.innerHTML = `"${entry.trecho}"<br><strong>— ${entry.ref}</strong>`;
+            const reference = document.createElement('strong');
+            reference.textContent = '— ' + entry.ref + (entry.parafrase ? ' · Paráfrase' : '');
+            palavraVerseBox.replaceChildren(wordVerseText(entry), document.createElement('br'), reference);
           }
           if (palavraMeditation) palavraMeditation.innerText = entry.meditacao;
           if (palavraApplication) palavraApplication.innerText = entry.aplicacao;
@@ -3573,14 +3975,29 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
           renderSevenDayHistory();
         }
 
+        function refreshWordDate() {
+          const current = getWordToday();
+          if (isSameDay(current, today)) return;
+          const followingToday = isSameDay(selectedDate, today);
+          today = current;
+          if (followingToday) selectedDate = new Date(today);
+          renderSelectedWord();
+        }
+
         if (palavraBackTodayBtn) {
           palavraBackTodayBtn.addEventListener('click', () => {
+            today = getWordToday();
             selectedDate = new Date(today);
             renderSelectedWord();
           });
         }
 
         renderSelectedWord();
+        window.addEventListener('pageshow', refreshWordDate);
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) refreshWordDate();
+        });
+        setInterval(refreshWordDate, 30000);
 
         // COMPARTILHAR A PALAVRA DO DIA: CARTÃO VISUAL + TEXTO FORMATADO
         function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
@@ -3654,10 +4071,10 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
           ctx.textAlign = 'left';
           ctx.fillStyle = '#30343a';
           ctx.font = 'italic 34px Georgia';
-          let y = wrapCanvasText(ctx, `“${entry.trecho}”`, 132, verseTop + 78, 810, 46, 3);
+          let y = wrapCanvasText(ctx, wordVerseText(entry), 132, verseTop + 78, 810, 46, 3);
           ctx.font = '700 28px Arial';
           ctx.fillStyle = '#8a6827';
-          ctx.fillText(`— ${entry.ref}`, 132, Math.min(verseTop + 218, y + 12));
+          ctx.fillText(`— ${entry.ref}${entry.parafrase ? " · Paráfrase" : ""}`, 132, Math.min(verseTop + 218, y + 12));
 
           // Meditação e aplicação
           let sectionY = verseTop + 300;
@@ -3696,6 +4113,7 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
         }
 
         async function shareDailyWordText(includeBranding) {window.cdoTalentEvent?.("shareWord",new Date().toLocaleDateString("sv-SE"));
+          refreshWordDate();
           const entry = getWordByDate(selectedDate);
           if (!entry) return;
           const dateLabel = formatDatePT(entry.date);
@@ -3705,8 +4123,8 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
             '',
             `✨ *${entry.tema}*`,
             '',
-            `“${entry.trecho}”`,
-            `📖 ${entry.ref}`,
+            wordVerseText(entry),
+            `📖 ${entry.ref}${entry.parafrase ? " · Paráfrase" : ""}`,
             '',
             `💛 *MEDITAÇÃO*`,
             entry.meditacao,
@@ -3727,6 +4145,7 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
         }
 
         async function shareDailyWordImage(includeBranding, button) {window.cdoTalentEvent?.("shareWord",new Date().toLocaleDateString("sv-SE"));
+          refreshWordDate();
           const entry = getWordByDate(selectedDate);
           if (!entry) return;
           if (button) { button.disabled = true; button.dataset.originalText = button.textContent; button.textContent = 'Preparando imagem…'; }
