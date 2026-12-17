@@ -1,6 +1,5 @@
 (() => {
   const panel = document.getElementById('cdoBible');
-  const chapterSelect = document.getElementById('cdoBibleChapter');
   const content = document.getElementById('cdoBibleText');
   const status = document.getElementById('cdoBibleStatus');
   const previous = document.getElementById('cdoBiblePrevious');
@@ -11,8 +10,11 @@
   const menu = byId('cdoBibleMenu');
   const reader = byId('cdoBibleReader');
   const studies = byId('cdoBibleStudyList');
+  const planView = byId('cdoBiblePlan');
   const testaments = byId('cdoBibleTestaments');
   const bookGrid = byId('cdoBibleBooks');
+  const chapterGrid = byId('cdoBibleChapters');
+  let chapterBook;
   const select = byId('cdoBibleSelect');
   const mark = byId('cdoBibleMark');
   const share = byId('cdoBibleShare');
@@ -24,10 +26,11 @@
   const selected = new Set();
   let books, download, reading;
   let selecting = false;
-  let studiesLoaded = false;
+  let studyEntries, currentStudy;
 
   function showView(view) {
-    for (const section of [menu, testaments, bookGrid, reader, studies]) section.hidden = section !== view;
+    for (const section of [menu, testaments, bookGrid, chapterGrid, reader, studies, planView]) section.hidden = section !== view;
+    byId('cdoBibleBackToStudy').hidden = true;
     byId('appContentScroll').scrollTop = 0;
   }
 
@@ -110,6 +113,7 @@
     const chapter = book?.chapters[position.chapter];
     if (!chapter) return;
     reading = position;
+    if (!plan || planView.hidden === false) byId('cdoBibleBackToPlan').hidden = true;
     byId('cdoBibleChapterTitle').textContent = book.name + ' ' + position.chapter;
     selecting = false;
     selected.clear();
@@ -118,8 +122,7 @@
     loadNote();
     byId('cdoBibleNotes').hidden = false;
     select.disabled = false;
-    chapterSelect.replaceChildren(...Object.keys(book.chapters).map(number => new Option(number, number)));
-    chapterSelect.value = String(position.chapter);
+    byId('cdoBibleOpenChapters').disabled = false;
     previous.disabled = position.book === 0 && position.chapter === 1;
     next.disabled = position.book === books.length - 1 && position.chapter === Object.keys(book.chapters).length;
     status.textContent = '';
@@ -155,12 +158,12 @@
     const edition = await response.clone().json();
     if (books) return;
     books = edition;
-    chapterSelect.disabled = false;
     try { reading = JSON.parse(localStorage.getItem(readingKey)); } catch (_) {}
   }
 
   async function openReading(reference = '') {
     const request = ++renderRequest;
+    byId('cdoBibleBackToPlan').hidden = true;
     if (!books) {
       status.textContent = 'A carregar a Bíblia…';
       try {
@@ -181,6 +184,7 @@
     const title = byId('cdoBibleBooksTitle');
     const message = byId('cdoBibleBooksStatus');
     const grid = byId('cdoBibleBookGrid');
+    byId('cdoBibleBackToPlan').hidden = true;
     showView(bookGrid);
     title.textContent = isNew ? 'Novo Testamento' : 'Antigo Testamento';
     title.focus();
@@ -199,14 +203,36 @@
       const card = document.createElement('button');
       card.type = 'button';
       card.textContent = book.name;
-      card.onclick = () => {
-        showView(reader);
-        showChapter(reading?.book === index && book.chapters[reading.chapter] ? reading : {book:index, chapter:1});
-        byId('cdoBibleChapterTitle').focus();
-      };
+      card.onclick = () => openChapterGrid(index);
       grid.append(card);
     }
     message.hidden = true;
+  }
+
+  function openChapterGrid(bookIndex, returnId) {
+    const book = books?.[bookIndex];
+    if (!book) return;
+    chapterBook = bookIndex;
+    showView(chapterGrid);
+    const heading = byId('cdoBibleChaptersTitle');
+    heading.textContent = book.name + ' · Capítulos';
+    const grid = byId('cdoBibleChapterGrid');
+    grid.replaceChildren(...Object.keys(book.chapters).map(number => {
+      const chapter = Number(number);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = number;
+      button.setAttribute('aria-label', book.name + ', capítulo ' + number);
+      if (reading?.book === bookIndex && reading.chapter === chapter) button.setAttribute('aria-current', 'true');
+      button.onclick = () => {
+        showView(reader);
+        showChapter({book:bookIndex, chapter});
+        if (returnId) byId(returnId).hidden = false;
+        byId('cdoBibleChapterTitle').focus();
+      };
+      return button;
+    }));
+    heading.focus();
   }
 
   function moveChapter(step) {
@@ -222,7 +248,12 @@
     showChapter({book, chapter});
   }
 
-  chapterSelect.onchange = () => showChapter({book:reading.book, chapter:Number(chapterSelect.value)});
+  byId('cdoBibleChaptersBack').onclick = () => openBookGrid(chapterBook >= 39);
+  byId('cdoBibleOpenChapters').onclick = () => {
+    if (!reading) return;
+    const returnId = ['cdoBibleBackToPlan', 'cdoBibleBackToStudy'].find(id => !byId(id).hidden);
+    openChapterGrid(reading.book, returnId);
+  };
   previous.onclick = () => moveChapter(-1);
   next.onclick = () => moveChapter(1);
   select.onclick = () => {
@@ -419,32 +450,262 @@
   };
   byId('cdoBibleNewTestament').onclick = () => openBookGrid(true);
   byId('cdoBibleOldTestament').onclick = () => openBookGrid(false);
+  function openStudy(entry) {
+    const dialog = byId('cdoBibleStudyDialog');
+    const title = byId('cdoBibleStudyTitle');
+    currentStudy = entry;
+    title.textContent = entry.title;
+    byId('cdoBibleStudyCopy').replaceChildren(...entry.paragraphs.flatMap((text, index) => {
+      if (text.startsWith('### ')) {
+        const heading = document.createElement('h4');
+        heading.textContent = text.slice(4);
+        return [heading];
+      }
+      const paragraph = document.createElement('p');
+      const label = /^(Leitura principal|Leia também|Para refletir|Referência consultada) — (.*)$/.exec(text);
+      if (!label) {
+        paragraph.textContent = text;
+        return [paragraph];
+      }
+      const heading = document.createElement('h4');
+      heading.textContent = label[1];
+      const references = entry.references?.[index];
+      if (references?.length) {
+        const links = document.createElement('div');
+        links.className = 'cdo-study-references';
+        for (const reference of references) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = reference;
+          button.dataset.bibleRef = reference;
+          button.onclick = () => dialog.close();
+          links.append(button);
+        }
+        return [heading, links];
+      }
+      paragraph.textContent = label[2];
+      return [heading, paragraph];
+    }));
+    if (!dialog.open) dialog.showModal();
+    title.focus();
+    dialog.scrollTop = 0;
+  }
+
+  const planKey = 'cdoBibleAnnualPlan:v1';
+  const millisecondsPerDay = 86400000;
+  const lisbonDate = new Intl.DateTimeFormat('pt-PT', {
+    timeZone:'Europe/Lisbon', year:'numeric', month:'2-digit', day:'2-digit'
+  });
+  const planDateLabel = new Intl.DateTimeFormat('pt-PT', {
+    timeZone:'UTC', day:'numeric', month:'short', year:'numeric'
+  });
+  const planStatus = byId('cdoBiblePlanStatus');
+  let plan, planChapters, weekStart, pendingAdjustment;
+
+  function todayForPlan() {
+    const parts = Object.fromEntries(lisbonDate.formatToParts(new Date()).map(({type,value}) => [type,value]));
+    return Math.floor(Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)) / millisecondsPerDay);
+  }
+
+  function spreadReading(indices, firstDay, lastDay, dates) {
+    const days = lastDay - firstDay + 1;
+    for (let day = 0; day < days; day++) {
+      const first = Math.floor(day * indices.length / days);
+      const end = Math.floor((day + 1) * indices.length / days);
+      for (let index = first; index < end; index++) dates[indices[index]] = firstDay + day;
+    }
+  }
+
+  function describePlanDate(day) {
+    return planDateLabel.format(new Date(day * millisecondsPerDay));
+  }
+
+  function savePlan() {
+    try {
+      localStorage.setItem(planKey, JSON.stringify(plan));
+      planStatus.textContent = '';
+    } catch (_) {
+      planStatus.textContent = 'Não foi possível guardar o plano neste dispositivo.';
+    }
+  }
+
+  function showPlanWeek(day) {
+    const lastWeek = plan.start + Math.floor((plan.end - plan.start) / 7) * 7;
+    weekStart = Math.max(plan.start, Math.min(lastWeek, plan.start + Math.floor((day - plan.start) / 7) * 7));
+    pendingAdjustment = null;
+    byId('cdoBiblePlanConfirm').hidden = true;
+    byId('cdoBiblePlanAdjustment').textContent = '';
+    renderPlan();
+  }
+
+  function renderPlan() {
+    const complete = new Set(plan.done);
+    const total = planChapters.length;
+    const today = todayForPlan();
+    byId('cdoBiblePlanStart').hidden = true;
+    byId('cdoBiblePlanActive').hidden = false;
+    const progress = byId('cdoBiblePlanProgress');
+    progress.max = total;
+    progress.value = complete.size;
+    byId('cdoBiblePlanSummary').textContent = complete.size + ' de ' + total + ' capítulos lidos · Meta: ' + describePlanDate(plan.end);
+    byId('cdoBiblePlanPrev').disabled = weekStart === plan.start;
+    byId('cdoBiblePlanNext').disabled = weekStart + 7 > plan.end;
+    byId('cdoBiblePlanAdjust').disabled = complete.size === total || today > plan.end
+      || !plan.dates.some((day, index) => day < today && !complete.has(index));
+    const days = [];
+    for (let day = weekStart; day < weekStart + 7 && day <= plan.end; day++) {
+      const indices = plan.dates.flatMap((scheduled, index) => scheduled === day ? [index] : []);
+      const daySection = document.createElement('section');
+      daySection.className = 'cdo-bible-plan-day';
+      const done = indices.length > 0 && indices.every(index => complete.has(index));
+      daySection.dataset.done = String(done);
+      const heading = document.createElement('h4');
+      heading.textContent = describePlanDate(day) + (day === today ? ' · Hoje' : '') + (done ? ' · Concluído' : '');
+      daySection.append(heading);
+      if (!indices.length) daySection.append('Sem capítulos programados.');
+      for (const index of indices) {
+        const position = planChapters[index];
+        const reference = books[position.book].name + ' ' + position.chapter;
+        const row = document.createElement('div');
+        row.className = 'cdo-bible-controls';
+        const read = document.createElement('button');
+        read.type = 'button';
+        read.textContent = reference;
+        read.onclick = () => {
+          showView(reader);
+          showChapter(position);
+          byId('cdoBibleBackToPlan').hidden = false;
+          byId('cdoBibleChapterTitle').focus();
+        };
+        const markChapter = document.createElement('label');
+        const check = document.createElement('input');
+        check.type = 'checkbox';
+        check.id = 'cdoPlanChapter-' + index;
+        check.checked = complete.has(index);
+        check.onchange = () => {
+          const doneChapters = new Set(plan.done);
+          if (check.checked) doneChapters.add(index);
+          else doneChapters.delete(index);
+          plan.done = [...doneChapters];
+          savePlan();
+          if (pendingAdjustment) showPlanWeek(weekStart);
+          else renderPlan();
+          byId(check.id)?.focus();
+        };
+        markChapter.append(check, ' Lido');
+        check.setAttribute('aria-label', reference + ' lido');
+        row.append(read, markChapter);
+        daySection.append(row);
+      }
+      days.push(daySection);
+    }
+    byId('cdoBiblePlanDays').replaceChildren(...days);
+  }
+
+  byId('cdoBiblePlanOpen').onclick = async () => {
+    const request = ++renderRequest;
+    showView(planView);
+    planStatus.textContent = 'A carregar a Bíblia…';
+    try {
+      await ensureBooks();
+    } catch (_) {
+      if (request === renderRequest) planStatus.textContent = 'Não foi possível carregar o plano. Volte ao submenu para tentar novamente.';
+      return;
+    }
+    if (request !== renderRequest) return;
+    planChapters ||= books.flatMap((book, index) => Object.keys(book.chapters).map(chapter => ({book:index, chapter:Number(chapter)})));
+    if (!plan) {
+      try { plan = JSON.parse(localStorage.getItem(planKey)); } catch (_) {}
+    }
+    planStatus.textContent = '';
+    if (plan?.dates?.length === planChapters.length) {
+      showPlanWeek(todayForPlan());
+    } else {
+      byId('cdoBiblePlanDate').value = new Date(todayForPlan() * millisecondsPerDay).toISOString().slice(0,10);
+      byId('cdoBiblePlanBegin').disabled = false;
+    }
+  };
+
+  byId('cdoBiblePlanStart').onsubmit = event => {
+    event.preventDefault();
+    const start = Date.parse(byId('cdoBiblePlanDate').value) / millisecondsPerDay;
+    if (!Number.isInteger(start) || !planChapters) return;
+    const end = start + 364;
+    plan = {start, end, done:[], dates:[]};
+    spreadReading(planChapters.map((_, index) => index), start, end, plan.dates);
+    savePlan();
+    showPlanWeek(todayForPlan());
+  };
+  byId('cdoBiblePlanPrev').onclick = () => showPlanWeek(weekStart - 7);
+  byId('cdoBiblePlanNext').onclick = () => showPlanWeek(weekStart + 7);
+  byId('cdoBiblePlanToday').onclick = () => showPlanWeek(todayForPlan());
+  byId('cdoBibleBackToPlan').onclick = () => {
+    showView(planView);
+    byId('cdoBibleBackToPlan').hidden = true;
+    showPlanWeek(weekStart);
+  };
+  byId('cdoBiblePlanAdjust').onclick = () => {
+    const today = todayForPlan();
+    if (today > plan.end) return;
+    const complete = new Set(plan.done);
+    const remaining = plan.dates.flatMap((_, index) => complete.has(index) ? [] : [index]);
+    if (!remaining.length) return;
+    const days = plan.end - today + 1;
+    const min = Math.floor(remaining.length / days);
+    const max = Math.ceil(remaining.length / days);
+    pendingAdjustment = {today, remaining};
+    byId('cdoBiblePlanAdjustment').textContent = 'Pendentes: ' + remaining.length + ' capítulos. Para manter a meta, a nova carga será de '
+      + (min === max ? max : min + ' a ' + max) + ' capítulos por dia a partir de hoje. O progresso será preservado.';
+    byId('cdoBiblePlanConfirm').hidden = false;
+  };
+  byId('cdoBiblePlanConfirm').onclick = () => {
+    if (!pendingAdjustment) return;
+    if (pendingAdjustment.today !== todayForPlan()) {
+      byId('cdoBiblePlanAdjust').onclick();
+      return;
+    }
+    spreadReading(pendingAdjustment.remaining, pendingAdjustment.today, plan.end, plan.dates);
+    savePlan();
+    showPlanWeek(todayForPlan());
+  };
+
+  const studySearch = byId('cdoBibleStudySearch');
+  const studyStatus = byId('cdoBibleStudyStatus');
+
+  function renderStudies() {
+    const query = normalizeBook(studySearch.value);
+    const matches = studyEntries.filter(entry => normalizeBook(entry.title).includes(query));
+    byId('cdoBibleStudyContent').replaceChildren(...matches.map(entry => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.textContent = entry.title;
+      card.onclick = () => openStudy(entry);
+      return card;
+    }));
+    studyStatus.textContent = !matches.length ? 'Nenhum estudo encontrado.'
+      : (query ? matches.length + ' de ' + studyEntries.length + ' estudos' : studyEntries.length + ' estudos');
+  }
+
+  studySearch.oninput = () => { if (studyEntries) renderStudies(); };
   byId('cdoBibleStudies').onclick = async () => {
     showView(studies);
-    if (studiesLoaded) return;
-    const studyStatus = byId('cdoBibleStudyStatus');
+    if (studyEntries) return;
     studyStatus.textContent = 'A carregar os estudos…';
     try {
-      const response = await fetch(new URL('estudos.json', editionUrl));
+      const response = await fetch(new URL('estudos.json?v=2', editionUrl));
       if (!response.ok) throw new Error('Studies unavailable');
-      const entries = await response.json();
-      byId('cdoBibleStudyContent').replaceChildren(...entries.map(entry => {
-        const article = document.createElement('details');
-        const title = document.createElement('summary');
-        title.textContent = entry.title;
-        article.append(title);
-        for (const text of entry.paragraphs) {
-          const paragraph = document.createElement('p');
-          paragraph.textContent = text;
-          article.append(paragraph);
-        }
-        return article;
-      }));
-      studiesLoaded = true;
-      studyStatus.textContent = '';
+      studyEntries = await response.json();
+      studySearch.disabled = false;
+      renderStudies();
     } catch (_) {
       studyStatus.textContent = 'Não foi possível carregar os estudos. Volte ao submenu para tentar novamente.';
     }
+  };
+
+  byId('cdoBibleBackToStudy').onclick = () => {
+    if (!currentStudy) return;
+    showView(studies);
+    openStudy(currentStudy);
   };
   byId('cdoDailyBackToBible').onclick = () => document.querySelector('#bottomDock [data-target="cdoBible"]')?.click();
 
@@ -462,7 +723,9 @@
     const reference = link.dataset.bibleRef;
     if (!reference) return;
     if (panel.classList.contains('active')) {
+      const fromStudy = Boolean(link.closest('#cdoBibleStudyDialog'));
       showView(reader);
+      byId('cdoBibleBackToStudy').hidden = !fromStudy;
       openReading(reference);
     }
     else {
