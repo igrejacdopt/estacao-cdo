@@ -2442,6 +2442,51 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
   #cdoBibleText .cdo-bible-selected { background:var(--surface-soft); border-inline-start:3px solid var(--accent-gold-strong); }
   #cdoBible .cdo-bible-menu { display:grid; grid-template-columns:repeat(auto-fit,minmax(9rem,1fr)); gap:.65rem; }
   #cdoBible [hidden] { display:none !important; }
+  #cdoBible .cdo-bible-testaments {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:clamp(14px,5vw,56px);
+    max-width:760px;
+    margin:clamp(24px,6vw,56px) auto;
+    padding-inline:5px;
+  }
+  #cdoBible .cdo-bible-scroll {
+    position:relative;
+    display:grid;
+    align-content:center;
+    justify-items:center;
+    gap:10px;
+    min-height:clamp(138px,22vw,215px);
+    padding:22px clamp(8px,2vw,24px);
+    border:1px solid #98602e;
+    border-radius:12px;
+    background:
+      radial-gradient(ellipse at 50% 35%,#fff5d5 12%,transparent 78%),
+      linear-gradient(100deg,#d9a563,#f5dc9e 12%,#f9e6b6 84%,#d19a58);
+    box-shadow:inset 0 0 15px #8a4c284a,0 6px 12px #291b1533;
+    color:#51301b;
+    font:700 clamp(1.05rem,3.8vw,1.8rem)/1.15 Georgia,serif;
+    text-align:center;
+    overflow-wrap:break-word;
+    cursor:pointer;
+  }
+  #cdoBible .cdo-bible-scroll::before,
+  #cdoBible .cdo-bible-scroll::after {
+    content:'';
+    position:absolute;
+    inset-inline:-4px;
+    height:13px;
+    border:1px solid #98602e;
+    border-radius:9px;
+    background:linear-gradient(#9b5b2c,#edc27f 31%,#f9d99b 49%,#b4763d 88%);
+    box-shadow:0 2px 3px #4f2e244a;
+    pointer-events:none;
+  }
+  #cdoBible .cdo-bible-scroll::before { top:-5px; }
+  #cdoBible .cdo-bible-scroll::after { bottom:-5px; }
+  #cdoBible .cdo-bible-scroll-ornament { color:#855020; font-size:clamp(1.2rem,4vw,2rem); }
+  #cdoBible .cdo-bible-scroll:hover { filter:brightness(1.06); }
+  #cdoBible .cdo-bible-scroll:focus-visible { outline:3px solid var(--accent-gold-strong,#ad722c); outline-offset:5px; }
   #cdoBibleMenu button span { display:block; font-size:1.55rem; }
   #cdoBibleNotes { margin:1rem 0; }
   #cdoBible textarea { display:block; width:100%; margin:.45rem 0; padding:.5rem; color:inherit; background:var(--card-bg); border:1px solid var(--border-color); border-radius:8px; font:inherit; }
@@ -3068,11 +3113,24 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
           <p id="cdoBibleStudyStatus" role="status"></p>
           <div id="cdoBibleStudyContent"></div>
         </section>
-        <section id="cdoBibleReader" aria-label="Ler a Bíblia" hidden>
+        <section id="cdoBibleTestaments" aria-labelledby="cdoBibleTestamentsTitle" hidden>
           <button type="button" data-bible-menu>← Bíblia</button>
+          <h3 id="cdoBibleTestamentsTitle" tabindex="-1">Escolha um testamento</h3>
+          <div class="cdo-bible-testaments">
+            <button type="button" class="cdo-bible-scroll" id="cdoBibleNewTestament">
+              <span class="cdo-bible-scroll-ornament" aria-hidden="true">❦</span>
+              <span>Novo Testamento</span>
+            </button>
+            <button type="button" class="cdo-bible-scroll" id="cdoBibleOldTestament">
+              <span class="cdo-bible-scroll-ornament" aria-hidden="true">❦</span>
+              <span>Antigo Testamento</span>
+            </button>
+          </div>
+        </section>
+        <section id="cdoBibleReader" aria-label="Ler a Bíblia" hidden>
+          <button type="button" id="cdoBibleChangeTestament">← Testamentos</button>
           <p><a href="https://ebible.org/Scriptures/details.php?id=porbrbsl" target="_blank" rel="noopener">Bíblia Portuguesa Mundial · domínio público</a></p>
           <div class="cdo-bible-controls">
-            <label>Testamento <select id="cdoBibleTestament" disabled><option value="0">Antigo Testamento</option><option value="1">Novo Testamento</option></select></label>
             <label>Livro <select id="cdoBibleBook" disabled></select></label>
             <label>Capítulo <select id="cdoBibleChapter" disabled></select></label>
           </div>

@@ -12,7 +12,7 @@
   const menu = byId('cdoBibleMenu');
   const reader = byId('cdoBibleReader');
   const studies = byId('cdoBibleStudyList');
-  const testament = byId('cdoBibleTestament');
+  const testaments = byId('cdoBibleTestaments');
   const select = byId('cdoBibleSelect');
   const mark = byId('cdoBibleMark');
   const share = byId('cdoBibleShare');
@@ -27,7 +27,7 @@
   let studiesLoaded = false;
 
   function showView(view) {
-    for (const section of [menu, reader, studies]) section.hidden = section !== view;
+    for (const section of [menu, testaments, reader, studies]) section.hidden = section !== view;
     byId('appContentScroll').scrollTop = 0;
   }
 
@@ -52,8 +52,8 @@
     }
   }
 
-  function loadBooksForTestament() {
-    const isNew = testament.value === '1';
+  function loadBooksForTestament(bookIndex) {
+    const isNew = bookIndex >= 39;
     bookSelect.replaceChildren(...books.flatMap((book, index) =>
       (index >= 39) === isNew ? [new Option(book.name, index)] : []));
   }
@@ -115,8 +115,7 @@
     const chapter = book?.chapters[position.chapter];
     if (!chapter) return;
     reading = position;
-    testament.value = position.book >= 39 ? '1' : '0';
-    loadBooksForTestament();
+    loadBooksForTestament(position.book);
     byId('cdoBibleChapterTitle').textContent = book.name + ' ' + position.chapter;
     selecting = false;
     selected.clear();
@@ -157,7 +156,7 @@
     else document.getElementById('appContentScroll').scrollTop = 0;
   }
 
-  async function openReading(reference = '') {
+  async function openReading(reference = '', firstBook) {
     const request = ++renderRequest;
     if (!books) {
       status.textContent = 'A carregar a Bíblia…';
@@ -166,14 +165,17 @@
         if (request !== renderRequest) return;
         books = await response.clone().json();
         if (request !== renderRequest) return;
-        testament.disabled = bookSelect.disabled = chapterSelect.disabled = false;
+        bookSelect.disabled = chapterSelect.disabled = false;
         try { reading = JSON.parse(localStorage.getItem(readingKey)); } catch (_) {}
       } catch (_) {
         if (request === renderRequest) status.textContent = 'Não foi possível carregar a Bíblia. Verifique a ligação e volte a abrir esta secção.';
         return;
       }
     }
-    const position = reference ? findReference(reference) : reading;
+    let position = reference ? findReference(reference) : reading;
+    if (firstBook !== undefined && (!position || (position.book >= 39) !== (firstBook >= 39))) {
+      position = {book:firstBook, chapter:1};
+    }
     showChapter(books[position?.book]?.chapters[position.chapter] ? position : {book:0, chapter:1}, Boolean(reference && position));
     if (reference && !position) status.textContent = 'Referência indisponível nesta edição.';
   }
@@ -195,7 +197,6 @@
   chapterSelect.onchange = () => showChapter({book:Number(bookSelect.value), chapter:Number(chapterSelect.value)});
   previous.onclick = () => moveChapter(-1);
   next.onclick = () => moveChapter(1);
-  testament.onchange = () => showChapter({book:testament.value === '1' ? 39 : 0, chapter:1});
   select.onclick = () => {
     selecting = !selecting;
     if (!selecting) selected.clear();
@@ -376,9 +377,21 @@
     showView(menu);
     byId('cdoBibleTitle').focus();
   };
-  byId('cdoBibleRead').onclick = () => {
+  function openTestaments() {
+    renderRequest++;
+    showView(testaments);
+    byId('cdoBibleTestamentsTitle').focus();
+  }
+
+  byId('cdoBibleRead').onclick = openTestaments;
+  byId('cdoBibleChangeTestament').onclick = openTestaments;
+  byId('cdoBibleNewTestament').onclick = () => {
     showView(reader);
-    openReading();
+    openReading('', 39);
+  };
+  byId('cdoBibleOldTestament').onclick = () => {
+    showView(reader);
+    openReading('', 0);
   };
   byId('cdoBibleStudies').onclick = async () => {
     showView(studies);
