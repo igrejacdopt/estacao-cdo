@@ -2544,12 +2544,20 @@ body{--cdo-panel-bg:#f8f5ef;--cdo-panel-card:#fff;--cdo-panel-text:#26364a;--cdo
   #cdoBible .cdo-bible-promise-text p { margin:0 0 .45rem; }
   #cdoBiblePlanOpen .cdo-bible-menu-art { display:grid; place-items:center; background:radial-gradient(ellipse at 30% 20%,#b47637,#3f2419 70%); }
   #cdoBiblePlanOpen .cdo-bible-plan-symbol { padding:.3em .45em; border:1px solid #e8bf82; border-radius:8px; color:#ffe7b5; font:700 clamp(1.05rem,3vw,2rem)/1 Georgia,serif; }
+  #cdoBibleChapters {
+    width:100%;
+    max-width:540px;
+    margin-inline:auto;
+  }
+  #cdoBibleChaptersTitle {
+    margin:.8rem 0 .65rem;
+    text-align:center;
+  }
   #cdoBible .cdo-bible-chapter-grid {
     display:grid;
     grid-template-columns:repeat(auto-fill,minmax(44px,1fr));
     gap:6px;
-    max-width:440px;
-    margin:.7rem 0 1rem;
+    margin:0 auto 1rem;
   }
   #cdoBible .cdo-bible-chapter-grid button {
     min-width:0;
