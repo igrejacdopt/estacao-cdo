@@ -1,6 +1,5 @@
 (() => {
   const panel = document.getElementById('cdoBible');
-  const bookSelect = document.getElementById('cdoBibleBook');
   const chapterSelect = document.getElementById('cdoBibleChapter');
   const content = document.getElementById('cdoBibleText');
   const status = document.getElementById('cdoBibleStatus');
@@ -13,6 +12,7 @@
   const reader = byId('cdoBibleReader');
   const studies = byId('cdoBibleStudyList');
   const testaments = byId('cdoBibleTestaments');
+  const bookGrid = byId('cdoBibleBooks');
   const select = byId('cdoBibleSelect');
   const mark = byId('cdoBibleMark');
   const share = byId('cdoBibleShare');
@@ -27,7 +27,7 @@
   let studiesLoaded = false;
 
   function showView(view) {
-    for (const section of [menu, testaments, reader, studies]) section.hidden = section !== view;
+    for (const section of [menu, testaments, bookGrid, reader, studies]) section.hidden = section !== view;
     byId('appContentScroll').scrollTop = 0;
   }
 
@@ -52,11 +52,6 @@
     }
   }
 
-  function loadBooksForTestament(bookIndex) {
-    const isNew = bookIndex >= 39;
-    bookSelect.replaceChildren(...books.flatMap((book, index) =>
-      (index >= 39) === isNew ? [new Option(book.name, index)] : []));
-  }
 
   function updateSelection() {
     select.setAttribute('aria-pressed', String(selecting));
@@ -115,7 +110,6 @@
     const chapter = book?.chapters[position.chapter];
     if (!chapter) return;
     reading = position;
-    loadBooksForTestament(position.book);
     byId('cdoBibleChapterTitle').textContent = book.name + ' ' + position.chapter;
     selecting = false;
     selected.clear();
@@ -124,7 +118,6 @@
     loadNote();
     byId('cdoBibleNotes').hidden = false;
     select.disabled = false;
-    bookSelect.value = String(position.book);
     chapterSelect.replaceChildren(...Object.keys(book.chapters).map(number => new Option(number, number)));
     chapterSelect.value = String(position.chapter);
     previous.disabled = position.book === 0 && position.chapter === 1;
@@ -156,28 +149,64 @@
     else document.getElementById('appContentScroll').scrollTop = 0;
   }
 
-  async function openReading(reference = '', firstBook) {
+  async function ensureBooks() {
+    if (books) return;
+    const response = await downloadEdition();
+    const edition = await response.clone().json();
+    if (books) return;
+    books = edition;
+    chapterSelect.disabled = false;
+    try { reading = JSON.parse(localStorage.getItem(readingKey)); } catch (_) {}
+  }
+
+  async function openReading(reference = '') {
     const request = ++renderRequest;
     if (!books) {
       status.textContent = 'A carregar a Bíblia…';
       try {
-        const response = await downloadEdition();
-        if (request !== renderRequest) return;
-        books = await response.clone().json();
-        if (request !== renderRequest) return;
-        bookSelect.disabled = chapterSelect.disabled = false;
-        try { reading = JSON.parse(localStorage.getItem(readingKey)); } catch (_) {}
+        await ensureBooks();
       } catch (_) {
         if (request === renderRequest) status.textContent = 'Não foi possível carregar a Bíblia. Verifique a ligação e volte a abrir esta secção.';
         return;
       }
     }
-    let position = reference ? findReference(reference) : reading;
-    if (firstBook !== undefined && (!position || (position.book >= 39) !== (firstBook >= 39))) {
-      position = {book:firstBook, chapter:1};
-    }
+    if (request !== renderRequest) return;
+    const position = reference ? findReference(reference) : reading;
     showChapter(books[position?.book]?.chapters[position.chapter] ? position : {book:0, chapter:1}, Boolean(reference && position));
     if (reference && !position) status.textContent = 'Referência indisponível nesta edição.';
+  }
+
+  async function openBookGrid(isNew) {
+    const request = ++renderRequest;
+    const title = byId('cdoBibleBooksTitle');
+    const message = byId('cdoBibleBooksStatus');
+    const grid = byId('cdoBibleBookGrid');
+    showView(bookGrid);
+    title.textContent = isNew ? 'Novo Testamento' : 'Antigo Testamento';
+    title.focus();
+    grid.replaceChildren();
+    message.textContent = 'A carregar os livros…';
+    message.hidden = false;
+    try {
+      await ensureBooks();
+    } catch (_) {
+      if (request === renderRequest) message.textContent = 'Não foi possível carregar os livros. Verifique a ligação e volte a tentar.';
+      return;
+    }
+    if (request !== renderRequest) return;
+    for (const [index, book] of books.entries()) {
+      if ((index >= 39) !== isNew) continue;
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.textContent = book.name;
+      card.onclick = () => {
+        showView(reader);
+        showChapter(reading?.book === index && book.chapters[reading.chapter] ? reading : {book:index, chapter:1});
+        byId('cdoBibleChapterTitle').focus();
+      };
+      grid.append(card);
+    }
+    message.hidden = true;
   }
 
   function moveChapter(step) {
@@ -193,8 +222,7 @@
     showChapter({book, chapter});
   }
 
-  bookSelect.onchange = () => showChapter({book:Number(bookSelect.value), chapter:1});
-  chapterSelect.onchange = () => showChapter({book:Number(bookSelect.value), chapter:Number(chapterSelect.value)});
+  chapterSelect.onchange = () => showChapter({book:reading.book, chapter:Number(chapterSelect.value)});
   previous.onclick = () => moveChapter(-1);
   next.onclick = () => moveChapter(1);
   select.onclick = () => {
@@ -384,15 +412,13 @@
   }
 
   byId('cdoBibleRead').onclick = openTestaments;
-  byId('cdoBibleChangeTestament').onclick = openTestaments;
-  byId('cdoBibleNewTestament').onclick = () => {
-    showView(reader);
-    openReading('', 39);
+  byId('cdoBibleBooksBack').onclick = openTestaments;
+  byId('cdoBibleChangeTestament').onclick = () => {
+    if (reading) openBookGrid(reading.book >= 39);
+    else openTestaments();
   };
-  byId('cdoBibleOldTestament').onclick = () => {
-    showView(reader);
-    openReading('', 0);
-  };
+  byId('cdoBibleNewTestament').onclick = () => openBookGrid(true);
+  byId('cdoBibleOldTestament').onclick = () => openBookGrid(false);
   byId('cdoBibleStudies').onclick = async () => {
     showView(studies);
     if (studiesLoaded) return;
